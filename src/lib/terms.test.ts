@@ -38,6 +38,11 @@ describe('หาที่มาของชื่อ', () => {
     const skills = [{ name: 'Dance', tags: ['โจมตีปกติ'], description: 'ติด [Burn]\n[Burn - Hestia]: ของ Hestia' }]
     expect(buildTermIndex({ ...character, name: 'Hestia', skills }, ['Burn']).find('Burn')?.entry).toMatchObject({ kind: 'effect', title: 'Burn - Hestia' })
   })
+  it.each([['Stunned', 'Stun'], ['Terracottas', 'Terracotta']])('%s = %s', (term, title) => expect(index.find(term)?.entry?.title).toBe(title))
+  it('ชื่อเอกพจน์หาชื่อพหูพจน์ที่อธิบายไว้', () => {
+    const skills = [{ name: 'Steal', tags: ['โจมตีปกติ'], description: 'เก็บ [Artwork]\n[Artworks]: ของที่ขโมยได้' }]
+    expect(buildTermIndex({ ...character, skills }, []).find('Artwork')?.entry?.title).toBe('Artworks')
+  })
   it('ไม่รู้จัก = null', () => expect(index.find('Nothing')).toBeNull())
 })
 

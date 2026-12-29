@@ -20,3 +20,12 @@ export const COMMON_TERMS: Readonly<Record<string, string>> = {
   'Windgnaw Damage': 'ความเสียหายประเภทพิเศษ ทุกครั้งที่สร้าง Windgnaw Damage ศัตรูจะติดเครื่องหมาย [Windgnaw] เพิ่มอีก 1 สแต็ค',
   'Aurum Secretum Tech': 'สิ่งอัญเชิญประเภทพิเศษ',
 }
+
+/** คำที่เขียนอีกแบบของสถานะหรือแท็กเดียวกัน */
+export const TERM_ALIASES: Readonly<Record<string, string>> = {
+  Stunned: 'Stun',
+  Rooted: 'Root',
+  ความเสียหายเผาไหม้: 'Burn',
+  ความเสียหายน้ำแข็งกัด: 'Frostbite',
+  ความเสียหายไฟฟ้าช็อต: 'Electrocution',
+}
