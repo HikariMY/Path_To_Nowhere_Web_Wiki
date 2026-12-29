@@ -376,12 +376,15 @@
   .pd .rail { grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); margin-top: 44px; }
   .pd .pools { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
   .pd .pb { height: 300px; }
-  .pd .pt h3 { font-size: 44px; }
-  .pd .pt .when { text-align: right; }
+  .pd .pt { flex-wrap: nowrap; }
+  .pd .pt>div { min-width: 0; }
+  .pd .pt h3 { font-size: clamp(32px,3.4vw,44px); }
+  .pd .pt .when { flex: none; text-align: right; }
   .pd .pw { gap: 10px; padding: 14px; }
   .pd .pw .nm { font-size: 16px; }
   .pd .pw .cl { display: block; }
   .pd .few .pt h3 { font-size: 34px; }
+  .pd .long .pt h3 { font-size: 32px; }
   .pd .few .pw .card { height: 164px; }
 }
 @media (min-width: 1280px) {
