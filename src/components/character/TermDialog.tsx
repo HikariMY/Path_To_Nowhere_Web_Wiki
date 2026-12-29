@@ -3,7 +3,7 @@ import type { TermEntry } from '../../lib/terms'
 import { FileDialog } from './FileDialog'
 import { InlineText } from './RichText'
 
-const LEAD: Record<TermEntry['kind'], string> = { effect: 'เอฟเฟกต์จาก', skill: 'ช่อง', mention: 'พูดถึงใน' }
+const LEAD: Record<TermEntry['kind'], string> = { effect: 'เอฟเฟกต์จาก', skill: 'ช่อง', mention: 'พูดถึงใน', common: 'สถานะทั่วไปของเกม' }
 
 /** ชื่อที่ถูกอ้างถึงมาจากสกิลไหน และทำอะไร */
 export function TermDialog({ entry, tag, onTag, onClose }: {
@@ -16,14 +16,14 @@ export function TermDialog({ entry, tag, onTag, onClose }: {
   const { source } = entry
   return (
     <FileDialog title={entry.title} onClose={onClose}>
-      <div className="cf-from">
+      {entry.kind === 'common' ? <p className="cf-soft">{LEAD.common}</p> : <div className="cf-from">
         {source.icon_url && <img src={source.icon_url} alt="" />}
         <p>
           <small>{LEAD[entry.kind]}</small>
           <strong>{entry.kind === 'skill' ? source.slot : source.name}</strong>
           {entry.kind !== 'skill' && source.slot && source.slot !== source.name && <span>{source.slot}</span>}
         </p>
-      </div>
+      </div>}
       {entry.sections.map((s, i) => (
         <p key={i} className="cf-text">
           {s.kind === 'effect' && <strong>{s.name}: </strong>}
