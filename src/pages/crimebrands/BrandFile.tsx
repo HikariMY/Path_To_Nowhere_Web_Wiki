@@ -55,8 +55,8 @@ export function BrandFile({ brand, byId }: { brand: Brand; byId: ReadonlyMap<str
         </table>
       </Sheet>
 
-      <Sheet title={`ตัวละครที่ใช้ในบิลด์แนะนำ ${users.length} คน`} level={3}>
-        {users.length === 0 ? <p className="soft pad">ยังไม่มีบิลด์ไหนใช้ชุดนี้</p> : (
+      <Sheet title={`ตัวละครที่แนะนำ ${users.length} คน`} level={3}>
+        {users.length === 0 ? <p className="soft pad">ยังไม่มีตัวละครที่แนะนำสำหรับชุดนี้</p> : (
           <div className="faces pad">
             {users.slice(0, FACES_SHOWN).map(c => <Link key={c.id} to={`/characters/${c.slug}`}><Face character={c} /><span>{c.name}</span></Link>)}
           </div>

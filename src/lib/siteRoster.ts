@@ -5,10 +5,10 @@ import type { Character } from '../types/models'
 
 /** ตัวละครแบบย่อที่หน้ารวมทุกหน้าใช้ร่วมกัน */
 export type SiteCharacter = RosterCharacter
-  & Pick<Character, 'faction' | 'tags' | 'is_limited' | 'splash_url'>
+  & Pick<Character, 'faction' | 'tags' | 'is_limited' | 'is_new' | 'release_date' | 'splash_url'>
   & { has_reforge: boolean }
 
-const COLUMNS = 'id,slug,name,rarity,job_class,faction,stats,tags,ability_tags,is_unreleased,is_limited,portrait_url,portrait_pos,portrait_zoom,splash_url,release_order'
+const COLUMNS = 'id,slug,name,rarity,job_class,faction,stats,tags,ability_tags,is_unreleased,is_limited,is_new,release_date,portrait_url,portrait_pos,portrait_zoom,splash_url,release_order'
 
 /** ทุกตัว ใหม่ไปเก่า — ไม่โหลดต้นไม้ Reforge มาทั้งก้อน เอาแค่ว่าใครมี */
 export const loadRoster = cachedLoad(async (): Promise<SiteCharacter[]> => {

@@ -3,8 +3,8 @@
 -- ============================================================
 -- ตารางใหม่ 1 ตาราง ไม่แก้/ไม่ลบตารางเดิม
 --   id = เลขโพสต์บน X (ข้อความ) ลิงก์และวันที่คำนวณจากเลขนี้ จึงไม่เก็บซ้ำ
---   ทุกคนอ่านได้ · เพิ่ม/แก้/ลบได้เฉพาะแอดมิน
--- ปลอดภัยต่อการรันซ้ำ
+--   ทุกคนอ่านโพสต์ที่เปิดแสดงได้ · เพิ่ม/แก้/ลบได้เฉพาะแอดมิน
+-- รันซ้ำได้ แต่ข้อมูลตั้งต้นด้านล่างที่แอดมินลบไปแล้วจะกลับมา
 -- ============================================================
 
 create table if not exists public.official_posts (
@@ -21,7 +21,7 @@ alter table public.official_posts enable row level security;
 
 drop policy if exists "Official posts are viewable by everyone" on public.official_posts;
 create policy "Official posts are viewable by everyone"
-  on public.official_posts for select using (true);
+  on public.official_posts for select using (is_active);
 
 drop policy if exists "Admins manage official posts" on public.official_posts;
 create policy "Admins manage official posts"

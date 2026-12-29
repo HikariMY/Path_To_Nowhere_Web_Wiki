@@ -38,7 +38,7 @@ export const loadBrands = cachedLoad(async (): Promise<BrandCatalog> => {
     brands: rows.data.map(r => ({
       id: r.id, slug: r.slug, name: r.name, rank: r.rank, source: r.source?.trim() || null, icon_url: r.icon_url, artwork_url: r.artwork_url,
       unreleased: r.unreleased, note: r.note, set_bonus: r.set_bonus, release_order: r.release_order,
-      effects: readEffects(r.effects), flavors: readFlavors(r.flavor_texts), users: users.get(r.id) ?? [],
+      effects: readEffects(r.effects), flavors: readFlavors(r.flavor_texts), users: [...new Set([...(r.recommended_char_ids ?? []), ...(users.get(r.id) ?? [])])],
     })),
   }
 })

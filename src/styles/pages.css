@@ -373,7 +373,7 @@
   .pd .now1 h1 { font-size: clamp(60px,6.4vw,92px); }
   .pd .scene.full .fg { left: 0; right: 0; height: 100%; aspect-ratio: auto; -webkit-mask: none; mask: none; }
   .pd .scene.full::before { content: ''; position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg,rgb(var(--scrim)/.86),rgb(var(--scrim)/.35) 42%,transparent 62%); }
-  .pd .rail { grid-auto-flow: column; grid-auto-columns: minmax(0,400px); margin-top: 44px; }
+  .pd .rail { grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); margin-top: 44px; }
   .pd .pools { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
   .pd .pb { height: 300px; }
   .pd .pt h3 { font-size: 44px; }
@@ -465,7 +465,7 @@
 .pd .empty { border: 0; }
 .pd .tms2 { display: grid; gap: 26px; padding-bottom: 64px; }
 .pd .tms2 .sheet>header h2 { font-size: 24px; }
-.pd .td { padding-bottom: 0; max-width: 72ch; }
+.pd .td { white-space: pre-line; padding-bottom: 0; max-width: 72ch; }
 .pd .mems li { display: grid; grid-template-columns: minmax(72px,104px) minmax(0,1fr); gap: 14px; padding: 14px 18px; }
 .pd .mems li+li { border-top: 1px solid var(--line); }
 .pd .kit { align-self: center; display: grid; gap: 4px; }

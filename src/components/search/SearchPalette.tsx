@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { groupResults, searchItems, KIND_LABEL, type SearchItem, type SearchKind } from '../../lib/quickSearch'
+import { TO_TOP } from '../../hooks/useScrollMemory'
 import { Icon, type IconName } from '../shell/Icon'
 import { CLASS_ITEMS, loadSearchItems, PAGE_ITEMS } from './searchData'
 
@@ -51,7 +52,7 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
 
   const open = (item: SearchItem) => {
     onClose()
-    navigate(item.href)
+    navigate(item.href, { state: TO_TOP })
   }
 
   // ฟังที่ document ทั้งหน้า — ปุ่มยังใช้ได้แม้โฟกัสหลุดจากช่องค้นหา
@@ -61,10 +62,10 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
       if (e.key === 'Escape') { e.preventDefault(); onClose() }
       else if (e.key === 'ArrowDown') { e.preventDefault(); setActive(Math.min(flat.length - 1, current + 1)) }
       else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(Math.max(0, current - 1)) }
-      else if (e.key === 'Enter' && flat[current]) {
+      else if (e.key === 'Enter' && flat[current] && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault()
         onClose()
-        navigate(flat[current].href)
+        navigate(flat[current].href, { state: TO_TOP })
       }
     }
     document.addEventListener('keydown', onKeyDown)

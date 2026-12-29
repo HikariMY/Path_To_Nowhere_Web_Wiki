@@ -45,8 +45,8 @@ function ModeFile({ mode, sources, others }: { mode: GameModeRow; sources: reado
       </section>
       <div className="wrap mg">
         <div>
-          {rules.length > 0 && <Sheet title="กติกา"><div className="pad"><Rules rows={rules} /></div></Sheet>}
-          {stages.length > 0 && <Sheet title={mode.stages_title || 'ด่าน'}><div className="pad"><Stages stages={stages} /></div></Sheet>}
+          {mode.in_global && rules.length > 0 && <Sheet title="กติกา"><div className="pad"><Rules rows={rules} /></div></Sheet>}
+          {mode.in_global && stages.length > 0 && <Sheet title={mode.stages_title || 'ด่าน'}><div className="pad"><Stages stages={stages} /></div></Sheet>}
           {tips.length > 0 && <Sheet title="เคล็ดลับ"><Tips items={tips} /></Sheet>}
           {shots.length > 0 && (
             <Sheet title="ภาพจากในเกม">
@@ -63,7 +63,7 @@ function ModeFile({ mode, sources, others }: { mode: GameModeRow; sources: reado
           {hasCnInfo(mode) && <ChinaInfo mode={mode} />}
         </div>
         <aside>
-          {mode.season_label && <Season mode={mode} />}
+          {mode.in_global && mode.season_label && <Season mode={mode} />}
           <Sheet title="แหล่งอ้างอิง"><Sources mode={mode} sources={sources} /></Sheet>
           <Sheet title="โหมดอื่น">
             <ul className="oth pad">{others.map(o => <li key={o.id}><Link to={`/modes/${o.slug}`}>{o.name}</Link></li>)}</ul>

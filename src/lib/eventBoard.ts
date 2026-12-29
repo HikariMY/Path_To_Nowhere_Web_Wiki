@@ -12,7 +12,6 @@ const HOUR = 3_600_000
 const DAY = 24 * HOUR
 /** กิจกรรมที่เพิ่งจบยังโชว์ต่ออีกกี่วัน */
 const KEEP_ENDED_DAYS = 3
-const MAX_EVENTS = 4
 
 const thai = (at: number, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', ...options }).format(at)
@@ -67,7 +66,6 @@ export function stageEvents<T extends StageEvent>(events: readonly T[], now: num
     .filter(e => eventPhase(e, now) !== 'ended' || (time(e.end_date) ?? 0) > now - KEEP_ENDED_DAYS * DAY)
     .map(e => ({ e, r: rank(e) }))
     .sort((a, b) => a.r.map((v, i) => v - b.r[i]).find(d => d !== 0) ?? 0)
-    .slice(0, MAX_EVENTS)
     .map(x => x.e)
 }
 

@@ -25,11 +25,13 @@ export function TierRows({ list, roster, other }: { list: TierListView; roster: 
   const empty = list.tiers.filter(t => t.character_ids.length === 0)
   const char = picked ? byId.get(picked) : undefined
 
+  const opensDialog = (row: TierRow, id: string) => explained(row, id) || !!(other && findPlacement(other.tiers, id))
+
   const card = (row: TierRow, id: string) => {
     const c = byId.get(id)
     if (!c) return null
     // มีเหตุผลกำกับหรือเทียบอีกเซิร์ฟได้ = เปิดกล่องอ่านก่อน ไม่มีก็ไปหน้าตัวละครเลย
-    if (!explained(row, id) && !(other && findPlacement(other.tiers, id))) return <CharCard key={id} character={c} />
+    if (!opensDialog(row, id)) return <CharCard key={id} character={c} />
     const { marks = [], note } = readCharDetail(row, id)
     return (
       <button key={id} type="button" className="card cut" aria-haspopup="dialog" onClick={() => setPicked(id)}>
@@ -43,7 +45,7 @@ export function TierRows({ list, roster, other }: { list: TierListView; roster: 
     <>
       <ol className="tl2">
         {filled.map((row, i) => {
-          const lead = i === 0 && columns.length < 2 && row.character_ids.length <= BIG_MAX && !row.character_ids.some(id => explained(row, id))
+          const lead = i === 0 && columns.length < 2 && row.character_ids.length <= BIG_MAX && !row.character_ids.some(id => opensDialog(row, id))
           return (
             <li key={`${i}-${row.label}`} className={lead ? 'first' : undefined}>
               <h3 className="num"><span className="sr-only">ระดับ </span>{row.label}</h3>

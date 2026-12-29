@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom'
 import { Art, BreakName, CharCard, ClassTag, Rank } from '../../components/site/cards'
 import { statText } from '../../lib/characterFile'
+import { isNewCharacter } from '../../lib/newBadge'
 import { isStatSort, SORT_LABEL, type SortKey } from '../../lib/rosterFilter'
 import type { SiteCharacter } from '../../lib/siteRoster'
 
 function noteOf(c: SiteCharacter, sort: SortKey): string | undefined {
   if (isStatSort(sort)) return `${SORT_LABEL[sort]} ${statText(c.stats, sort, 'max') || 'ไม่มีข้อมูล'}`
   if (c.is_unreleased) return 'ยังไม่มา Global'
+  if (isNewCharacter(c)) return 'ใหม่'
   if (c.is_limited) return 'Limited'
   return c.has_reforge ? 'Reforge' : undefined
 }
