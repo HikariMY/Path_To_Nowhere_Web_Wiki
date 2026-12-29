@@ -1,22 +1,29 @@
-import { Fragment } from 'react'
+import { Fragment, useContext } from 'react'
 import { parseInline, type Inline } from '../../lib/skillText'
+import { TermsContext } from './termsContext'
 
-/** แสดงชิ้นข้อความที่แยกแล้ว · onTerm คืนตัวจัดการถ้าคำนั้นกดดูต่อได้ */
-export function InlineText({ parts, onTerm }: {
+/** แสดงชิ้นข้อความที่แยกแล้ว ชื่อที่รู้ที่มากดดูต่อได้ · slots = ลิงก์คำว่าอัลติเมท สกิลติดตัว 1 ด้วย */
+export function InlineText({ parts, slots = false, from, plain = false }: {
   parts: readonly Inline[]
-  onTerm?: (term: string) => (() => void) | null
+  slots?: boolean
+  /** ชื่อสกิลที่ข้อความนี้อยู่ กันลิงก์ที่พากลับมาที่เดิม */
+  from?: string
+  /** ข้อความที่อยู่ในปุ่ม หรือเป็นของตัวละครอื่น ห้ามมีลิงก์ */
+  plain?: boolean
 }) {
-  return parts.map((part, i) => {
+  const context = useContext(TermsContext)
+  const terms = plain ? null : context
+  const shown = terms ? terms.index.link(parts, slots) : parts
+  return shown.map((part, i) => {
     if (part.kind === 'text') return <Fragment key={i}>{part.text}</Fragment>
     if (part.kind === 'num') return <b key={i} className="cf-num">{part.text}</b>
-    const open = onTerm?.(part.text)
-    return open
-      ? <button key={i} type="button" className="cf-term" onClick={open}>{part.text}</button>
-      : <mark key={i}>{part.text}</mark>
+    const open = terms?.open(part.text, from)
+    if (open) return <button key={i} type="button" className="cf-term" aria-haspopup="dialog" onClick={open}>{part.text}</button>
+    return <mark key={i}>{part.text}</mark>
   })
 }
 
 /** ข้อความจากฐานข้อมูลที่มี [ชื่อเฉพาะ] และ *(ตัวเลข) */
-export function RichText({ text, onTerm }: { text: string; onTerm?: (term: string) => (() => void) | null }) {
-  return <InlineText parts={parseInline(text)} onTerm={onTerm} />
+export function RichText({ text, slots = true, from, plain }: { text: string; slots?: boolean; from?: string; plain?: boolean }) {
+  return <InlineText parts={parseInline(text)} slots={slots} from={from} plain={plain} />
 }

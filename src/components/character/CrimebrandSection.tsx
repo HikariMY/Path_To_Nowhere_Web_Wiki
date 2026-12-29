@@ -7,7 +7,6 @@ import type { CharacterCrimebrandBuildRow, CrimebrandRow } from '../../types/dat
 import { RichText } from './RichText'
 import { RangeGrid } from './parts'
 
-type OnTerm = (term: string) => (() => void) | null
 type Brand = Pick<CrimebrandRow, 'id' | 'name' | 'slug' | 'icon_url' | 'artwork_url' | 'effects' | 'set_bonus'>
 interface Effect { piece: number; name: string; min: string; max: string }
 interface Slot { brand: Brand | undefined; piece: number }
@@ -43,7 +42,7 @@ function useBuilds(characterId: string) {
   return { state, failed }
 }
 
-function BrandDetail({ brand, pieces, onTerm }: { brand: Brand; pieces: number[]; onTerm: OnTerm }) {
+function BrandDetail({ brand, pieces }: { brand: Brand; pieces: number[] }) {
   const all = effectsOf(brand)
   const mine = all.filter(e => pieces.includes(e.piece) && e.name)
   const full = all.length > 0 && all.every(e => pieces.includes(e.piece))
@@ -52,14 +51,14 @@ function BrandDetail({ brand, pieces, onTerm }: { brand: Brand; pieces: number[]
       <summary><span>{brand.name} <span className="cf-soft">{pieces.map(p => PIECE[p - 1]).join(' ')}</span></span><ChevronDown size={18} aria-hidden="true" /></summary>
       {mine.length > 0 && <p className="cf-text">{mine.map(e => `ชิ้น ${PIECE[e.piece - 1]}: ${e.name} ${e.max}`).join('\n')}</p>}
       {brand.set_bonus && (full
-        ? <p className="cf-text"><RichText text={brand.set_bonus} onTerm={onTerm} /></p>
+        ? <p className="cf-text"><RichText text={brand.set_bonus} slots={false} /></p>
         : <p className="cf-soft">ใส่ไม่ครบเซ็ต ผลของเซ็ตอาจไม่ทำงาน</p>)}
       <Link className="cf-more" to={`/crimebrands/${brand.slug}`}>เปิด {brand.name} <ArrowRight size={16} aria-hidden="true" /></Link>
     </details>
   )
 }
 
-function Build({ build, brands, onTerm }: { build: CharacterCrimebrandBuildRow; brands: readonly Brand[]; onTerm: OnTerm }) {
+function Build({ build, brands }: { build: CharacterCrimebrandBuildRow; brands: readonly Brand[] }) {
   const slots: Slot[] = ([
     [build.slot1_cb_id, build.slot1_piece], [build.slot2_cb_id, build.slot2_piece], [build.slot3_cb_id, build.slot3_piece],
   ] as const).map(([id, piece], i) => ({ brand: brands.find(b => b.id === id), piece: piece ?? i + 1 }))
@@ -75,13 +74,13 @@ function Build({ build, brands, onTerm }: { build: CharacterCrimebrandBuildRow; 
       <div>
         <h4>{build.build_name}</h4>
         {build.description && <p className="cf-text">{build.description}</p>}
-        {used.map(b => <BrandDetail key={b.id} brand={b} pieces={slots.filter(s => s.brand === b).map(s => s.piece)} onTerm={onTerm} />)}
+        {used.map(b => <BrandDetail key={b.id} brand={b} pieces={slots.filter(s => s.brand === b).map(s => s.piece)} />)}
       </div>
     </li>
   )
 }
 
-function ExclusiveCard({ data, onTerm }: { data: Exclusive; onTerm: OnTerm }) {
+function ExclusiveCard({ data }: { data: Exclusive }) {
   const quote = data.flavor_text?.trim().replace(/^["“]|["”]$/g, '')
   return (
     <div className="cf-sheet cf-exclusive">
@@ -89,7 +88,7 @@ function ExclusiveCard({ data, onTerm }: { data: Exclusive; onTerm: OnTerm }) {
       <div>
         <p className="cf-stamp">ชิ้นเฉพาะตัว</p>
         <h3>{data.name}</h3>
-        {data.description && <p className="cf-text"><RichText text={data.description} onTerm={onTerm} /></p>}
+        {data.description && <p className="cf-text"><RichText text={data.description} /></p>}
         {data.hasRange && (data.range?.cells?.length ?? 0) > 0 && <RangeGrid range={data.range as SkillRange} />}
         {quote && <p className="cf-quote">“{quote}”</p>}
       </div>
@@ -97,16 +96,16 @@ function ExclusiveCard({ data, onTerm }: { data: Exclusive; onTerm: OnTerm }) {
   )
 }
 
-export function CrimebrandSection({ character, onTerm }: { character: Character; onTerm: OnTerm }) {
+export function CrimebrandSection({ character }: { character: Character }) {
   const { state, failed } = useBuilds(character.id)
   const exclusive = character.exclusive_crimebrand as Exclusive | null
   const legacy = (character.crimebrand_sets as { name: string; images?: string[]; description?: string }[] | null) ?? []
   const builds = state?.builds ?? []
-  const row = (b: CharacterCrimebrandBuildRow) => <Build key={b.id} build={b} brands={state?.brands ?? []} onTerm={onTerm} />
+  const row = (b: CharacterCrimebrandBuildRow) => <Build key={b.id} build={b} brands={state?.brands ?? []} />
   return (
     <section>
       <h2 id="cf-section" tabIndex={-1}>Crimebrand</h2>
-      {exclusive?.name && <ExclusiveCard data={exclusive} onTerm={onTerm} />}
+      {exclusive?.name && <ExclusiveCard data={exclusive} />}
       {failed && <p className="cf-sheet cf-pad cf-soft">โหลดบิลด์แนะนำไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>}
       {!state && !failed && <p className="cf-sheet cf-pad cf-soft" role="status">กำลังโหลดบิลด์แนะนำ</p>}
       {builds.length > 0 && (

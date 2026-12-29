@@ -3,6 +3,7 @@ import { JOB_CLASS_LABEL } from '../../lib/constants'
 import { COST_CAP, COST_LEAP_BONUS, STAGE_COST_CAPS, STAGE_ORBS, type ExAnchorOption } from '../../lib/reforge'
 import type { ReforgeData, ReforgeStat } from '../../types/models'
 import { RichText } from '../character/RichText'
+import { reforgeName } from '../../lib/terms'
 import type { ReforgeSelection } from './ReforgeTree'
 import { ROMAN, anchorLabel, formatStat, nodeTitle, statLabel } from './reforgeStyle'
 
@@ -56,7 +57,7 @@ function NodeDetail({ data, activeIds, onSelect, onToggle, node }: PanelProps & 
       </div>
       {stats.length > 0
         ? <Rows rows={statRows(stats)} />
-        : <p className="rf-text"><RichText text={node.description_th || node.description || 'ยังไม่มีคำอธิบาย'} /></p>}
+        : <p className="rf-text"><RichText text={node.description_th || node.description || 'ยังไม่มีคำอธิบาย'} from={reforgeName(node)} /></p>}
       {rival && (
         <p className="cf-soft">
           เลือกได้อย่างเดียวระหว่างโหนดนี้กับ{' '}
@@ -105,7 +106,7 @@ function ExPicker({ exOptions, exId, onPickEx }: PanelProps) {
           return (
             <button key={o.character_id} type="button" aria-pressed={on} onClick={() => onPickEx(on ? null : o.character_id)}>
               <strong>{anchorLabel(o)}</strong>
-              <span><RichText text={o.anchor.description_th || o.anchor.description} /></span>
+              <span><RichText text={o.anchor.description_th || o.anchor.description} plain /></span>
               {o.anchor.exclusive_classes.length > 0 && (
                 <small>เฉพาะ {o.anchor.exclusive_classes.map(c => JOB_CLASS_LABEL[c] ?? c).join(', ')}</small>
               )}

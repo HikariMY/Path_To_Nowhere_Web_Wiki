@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, ChevronLeft } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ClassSection } from '../../components/character/ClassSection'
@@ -8,6 +8,8 @@ import { InfoSection } from '../../components/character/InfoSection'
 import { ShacklesSection } from '../../components/character/ShacklesSection'
 import { SkillsSection } from '../../components/character/SkillsSection'
 import { TagDialog } from '../../components/character/TagDialog'
+import { TermDialog } from '../../components/character/TermDialog'
+import { TermsContext, type Terms } from '../../components/character/termsContext'
 import { PageLoader } from '../../components/ui/Spinner'
 import { useAbilityTags } from '../../hooks/useAbilityTags'
 import {
@@ -17,6 +19,7 @@ import { encodeBuild, parseReforge } from '../../lib/reforge'
 import { REFORGE_IN_GLOBAL } from '../../lib/serverStatus'
 import { parseSkins } from '../../lib/skins'
 import { supabase } from '../../lib/supabase'
+import { buildTermIndex, type TermEntry } from '../../lib/terms'
 import type { Character, CharacterSkill, ReforgeGuideBuild, ShackleBreak } from '../../types/models'
 import { CharacterGuidesSection } from './CharacterGuidesSection'
 import { CharacterReforgeTab } from './CharacterReforgeTab'
@@ -74,6 +77,7 @@ function CharacterFile({ character, roster }: { character: Character; roster: re
   const [params, setParams] = useSearchParams()
   const { descriptions } = useAbilityTags()
   const [openTag, setOpenTag] = useState<string | null>(null)
+  const [openTerm, setOpenTerm] = useState<{ entry: TermEntry; tag?: string } | null>(null)
 
   const reforge = parseReforge(character.reforge)
   const sections = visibleSections(reforge !== null)
@@ -107,69 +111,79 @@ function CharacterFile({ character, roster }: { character: Character; roster: re
     })
   }
 
-  // ชื่อเฉพาะในคำอธิบายที่ตรงกับแท็ก กดดูความหมายได้
-  const tagNames = new Map(Object.keys(descriptions).map(t => [t.toLowerCase(), t]))
-  const onTerm = (term: string) => {
-    const tag = tagNames.get(term.trim().toLowerCase())
-    return tag ? () => setOpenTag(tag) : null
-  }
+  // ชื่อที่ถูกอ้างถึงในคำอธิบาย กดดูได้ว่ามาจากสกิลไหนหรือแท็กอะไร
+  const terms = useMemo((): Terms => {
+    const index = buildTermIndex(character, Object.keys(descriptions))
+    const open: Terms['open'] = (term, from) => {
+      const hit = index.find(term)
+      if (!hit) return null
+      const { entry, tag } = hit
+      if (!entry) return () => { setOpenTerm(null); setOpenTag(tag) }
+      const isHere = entry.title === from || (entry.kind === 'mention' && entry.source.name === from)
+      return isHere ? null : () => setOpenTerm({ entry, tag })
+    }
+    return { index, open }
+  }, [character, descriptions])
 
   return (
-    <article className="cf">
-      <Link to="/characters" className="cf-back"><ChevronLeft size={18} aria-hidden="true" /> ตัวละคร</Link>
-      {section === 'info'
-        ? <FileHeader character={character} roster={roster} reforgeSearch={reforge ? sectionSearch(params, 'reforge') : null} onTag={setOpenTag} />
-        : <CompactHeader character={character} />}
+    <TermsContext value={terms}>
+      <article className="cf">
+        <Link to="/characters" className="cf-back"><ChevronLeft size={18} aria-hidden="true" /> ตัวละคร</Link>
+        {section === 'info'
+          ? <FileHeader character={character} roster={roster} reforgeSearch={reforge ? sectionSearch(params, 'reforge') : null} onTag={setOpenTag} />
+          : <CompactHeader character={character} />}
 
-      <nav className="cf-nav" aria-label={`หน้าของ ${character.name}`}>
-        <div className="cf-wrap" ref={nav}>
-          {sections.map(s => (
-            <Link key={s.id} to={{ search: sectionSearch(params, s.id) }} aria-current={s.id === section ? 'page' : undefined}>
-              {s.label}
-              {s.id === 'reforge' && !REFORGE_IN_GLOBAL && <small title="ข้อมูลจากเซิร์ฟจีน ยังไม่เปิดใน Global">CN</small>}
-            </Link>
-          ))}
-        </div>
-      </nav>
+        <nav className="cf-nav" aria-label={`หน้าของ ${character.name}`}>
+          <div className="cf-wrap" ref={nav}>
+            {sections.map(s => (
+              <Link key={s.id} to={{ search: sectionSearch(params, s.id) }} aria-current={s.id === section ? 'page' : undefined}>
+                {s.label}
+                {s.id === 'reforge' && !REFORGE_IN_GLOBAL && <small title="ข้อมูลจากเซิร์ฟจีน ยังไม่เปิดใน Global">CN</small>}
+              </Link>
+            ))}
+          </div>
+        </nav>
 
-      <div className="cf-wrap cf-body">
-        {section === 'info' && <InfoSection character={character} skins={parseSkins(character.skins)} />}
-        {section === 'skills' && <SkillsSection skills={skills} overview={overview} onTerm={onTerm} />}
-        {section === 'shackles' && <ShacklesSection shackles={shackles} onTerm={onTerm} />}
-        {section === 'crimebrand' && <CrimebrandSection character={character} onTerm={onTerm} />}
-        {section === 'reforge' && reforge && <CharacterReforgeTab character={character} data={reforge} skills={skills} />}
-        {section === 'class' && <ClassSection character={character} roster={roster} />}
-        {section === 'guides' && (
-          <section>
-            <h2 id="cf-section" tabIndex={-1}>ไกด์</h2>
-            <CharacterGuidesSection
-              key={params.get('src') ?? 'web'}
-              characterName={character.name}
-              initialSource={params.get('src') === 'cn' ? 'cn' : 'web'}
-              characterId={character.id}
-              skills={skills}
-              shackles={shackles}
-              reforge={reforge}
-              jobClass={character.job_class}
-              onOpenReforge={openReforgeBuild}
-            />
-          </section>
-        )}
-
-        <div className="cf-ends">
-          {next && (
-            <Link className="cf-btn cf-btn-main" to={{ search: sectionSearch(params, next.id) }}>
-              ต่อไป {next.label} <ArrowRight size={18} aria-hidden="true" />
-            </Link>
+        <div className="cf-wrap cf-body">
+          {section === 'info' && <InfoSection character={character} skins={parseSkins(character.skins)} />}
+          {section === 'skills' && <SkillsSection skills={skills} overview={overview} />}
+          {section === 'shackles' && <ShacklesSection shackles={shackles} />}
+          {section === 'crimebrand' && <CrimebrandSection character={character} />}
+          {section === 'reforge' && reforge && <CharacterReforgeTab character={character} data={reforge} skills={skills} />}
+          {section === 'class' && <ClassSection character={character} roster={roster} />}
+          {section === 'guides' && (
+            <section>
+              <h2 id="cf-section" tabIndex={-1}>ไกด์</h2>
+              <CharacterGuidesSection
+                key={params.get('src') ?? 'web'}
+                characterName={character.name}
+                initialSource={params.get('src') === 'cn' ? 'cn' : 'web'}
+                characterId={character.id}
+                skills={skills}
+                shackles={shackles}
+                reforge={reforge}
+                jobClass={character.job_class}
+                onOpenReforge={openReforgeBuild}
+              />
+            </section>
           )}
-          <nav aria-label="ตัวละครก่อนหน้าและถัดไป">
-            {newer ? <Link to={`/characters/${newer.slug}`}><small>ใหม่กว่า</small><strong>{newer.name}</strong></Link> : <span />}
-            {older ? <Link to={`/characters/${older.slug}`}><small>เก่ากว่า</small><strong>{older.name}</strong></Link> : <span />}
-          </nav>
-        </div>
-      </div>
 
-      {openTag && <TagDialog tag={openTag} description={descriptions[openTag]} roster={roster.filter(c => c.id !== character.id)} onClose={() => setOpenTag(null)} />}
-    </article>
+          <div className="cf-ends">
+            {next && (
+              <Link className="cf-btn cf-btn-main" to={{ search: sectionSearch(params, next.id) }}>
+                ต่อไป {next.label} <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            )}
+            <nav aria-label="ตัวละครก่อนหน้าและถัดไป">
+              {newer ? <Link to={`/characters/${newer.slug}`}><small>ใหม่กว่า</small><strong>{newer.name}</strong></Link> : <span />}
+              {older ? <Link to={`/characters/${older.slug}`}><small>เก่ากว่า</small><strong>{older.name}</strong></Link> : <span />}
+            </nav>
+          </div>
+        </div>
+
+        {openTag && <TagDialog tag={openTag} description={descriptions[openTag]} roster={roster.filter(c => c.id !== character.id)} onClose={() => setOpenTag(null)} />}
+        {openTerm && <TermDialog {...openTerm} onTag={tag => { setOpenTerm(null); setOpenTag(tag) }} onClose={() => setOpenTerm(null)} />}
+      </article>
+    </TermsContext>
   )
 }
