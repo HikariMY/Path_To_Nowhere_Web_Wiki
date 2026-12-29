@@ -50,6 +50,7 @@
 .sh-foot a:hover { color: var(--ink); }
 
 .sh-up { position: fixed; z-index: 28; right: 14px; bottom: calc(75px + env(safe-area-inset-bottom)); display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink); background: var(--raise); border: 1px solid var(--line); }
+html:has(.tray:not([hidden])) .toasts { bottom: 140px; }
 .sh-up:hover { color: var(--on-field); background: var(--field); }
 /* ถาดเทียบตัวละครเปิดอยู่: ขยับปุ่มขึ้นไม่ให้ทับกัน */
 html:has(.tray:not([hidden])) .sh-up { bottom: calc(137px + env(safe-area-inset-bottom)); }
@@ -69,6 +70,7 @@ html:has(.tray:not([hidden])) .sh-up { bottom: calc(137px + env(safe-area-inset-
   .sh-nav a:focus-visible { outline-offset: -4px; }
   .sh-up { bottom: 20px; }
   html:has(.tray:not([hidden])) .sh-up { bottom: 82px; }
+  html:has(.tray:not([hidden])) .toasts { bottom: 82px; }
 }
 @media (min-width: 1280px) {
   .sh-find { padding: 0 16px; color: var(--soft); border: 1px solid var(--line); }

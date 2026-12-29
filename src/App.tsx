@@ -44,11 +44,13 @@ import { AdminSkillsPage } from './pages/admin/AdminSkillsPage'
 import { AdminGameInfoPage } from './pages/admin/AdminGameInfoPage'
 import { AdminModesPage } from './pages/admin/AdminModesPage'
 import { AdminSourcesPage } from './pages/admin/AdminSourcesPage'
+import { AdminOfficialPostsPage } from './pages/admin/AdminOfficialPostsPage'
 import { AdminRedeemCodesPage } from './pages/admin/AdminRedeemCodesPage'
 
 export default function App() {
+  // ปิด transition ของ router: ช่องค้นหาที่เก็บค่าใน URL ต้องอัปเดตทันทีตอนพิมพ์ (ภาษาไทยไม่งั้นตัวอักษรหาย)
   return (
-    <BrowserRouter>
+    <BrowserRouter unstable_useTransitions={false}>
       <ThemeProvider>
       <AuthProvider>
         <ToastProvider>
@@ -130,6 +132,7 @@ export default function App() {
               <Route path="characters" element={<AdminSkillsPage />} />
               <Route path="events" element={<AdminEventsPage />} />
               <Route path="announcements" element={<AdminAnnouncementsPage />} />
+              <Route path="official-posts" element={<AdminOfficialPostsPage />} />
               <Route path="redeem-codes" element={<AdminRedeemCodesPage />} />
               <Route path="forum" element={<AdminForumPage />} />
               <Route path="skills" element={<AdminSkillsPage />} />

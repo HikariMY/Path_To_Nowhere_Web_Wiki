@@ -118,13 +118,13 @@ export function AdminRedeemCodesPage() {
     <div>
       <div className="mb-6">
         <h1 className="font-heading text-2xl font-bold text-ptn-text">Redeem Code & แถบสถานะ</h1>
-        <p className="text-sm text-ptn-muted">โค้ดแสดงในกล่องหน้าแรกและแถบใต้เมนู กดคัดลอกได้ · หมดอายุหรือปิดไว้จะซ่อนเอง</p>
+        <p className="text-sm text-ptn-muted">โค้ดแสดงในกล่องหน้าแรก กดคัดลอกได้ · หมดอายุหรือปิดไว้จะซ่อนเอง</p>
       </div>
 
       {loadError && <Card className="mb-4 p-4 text-sm text-red-400">{loadError}</Card>}
 
       <Card className="mb-6 p-4">
-        <h2 className="mb-3 font-heading text-lg font-bold text-ptn-text">แถบสถานะใต้เมนู</h2>
+        <h2 className="mb-3 font-heading text-lg font-bold text-ptn-text">แถบสถานะใต้เมนู (ไม่แสดงแล้ว)</h2>
         <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end">
           <Input
             label="แพทช์ปัจจุบัน (Global)"
@@ -137,7 +137,7 @@ export function AdminRedeemCodesPage() {
           <Check label="แสดงอีเวนต์ที่ใกล้หมด" checked={status.show_event} onChange={v => setStatus(s => ({ ...s, show_event: v }))} />
           <Button onClick={handleSaveStatus} loading={savingStatus} disabled={!!loadError}>บันทึก</Button>
         </div>
-        <p className="mt-2 text-xs text-ptn-disabled">อีเวนต์ที่ใกล้หมดเลือกให้อัตโนมัติจากอีเวนต์ที่เปิดอยู่และมีวันสิ้นสุด</p>
+        <p className="mt-2 text-xs text-ptn-disabled">ดีไซน์ใหม่ไม่มีแถบนี้แล้ว ค่าที่ตั้งไว้ยังเก็บอยู่แต่ไม่มีผลกับหน้าเว็บ</p>
       </Card>
 
       <Card className="mb-4 p-4">
