@@ -1,3 +1,4 @@
+import { COMMON_TERMS } from './commonTerms'
 import { parseReforge } from './reforge'
 import type { Character, CharacterSkill, ShackleBreak } from '../types/models'
 import { MAX_SKILL_LEVEL, describeSkill, parseInline, skillKind, splitSections, type Inline, type SkillSection } from './skillText'
@@ -18,8 +19,8 @@ export interface TermSource {
 
 export interface TermEntry {
   title: string
-  /** effect = มีคำอธิบายของตัวเอง · skill = ทั้งสกิลหรือโหนด · mention = ไม่มีคำอธิบายแยก มีแต่ที่ที่พูดถึง */
-  kind: 'effect' | 'skill' | 'mention'
+  /** effect = มีคำอธิบายของตัวเอง · skill = ทั้งสกิลหรือโหนด · mention = ไม่มีคำอธิบายแยก มีแต่ที่ที่พูดถึง · common = สถานะทั่วไปของเกม */
+  kind: 'effect' | 'skill' | 'mention' | 'common'
   source: TermSource
   sections: SkillSection[]
 }
@@ -97,13 +98,19 @@ const setOnce = (map: Map<string, TermEntry>, name: string, entry: TermEntry) =>
   if (!map.has(keyOf(name))) map.set(keyOf(name), entry)
 }
 
-function entriesOf(blocks: readonly Block[]): Map<string, TermEntry> {
+const COMMON = new Map(Object.entries(COMMON_TERMS).map(([title, text]): [string, TermEntry] =>
+  [keyOf(title), { title, kind: 'common', source: { name: title, slot: '' }, sections: splitSections(text) }]))
+
+function entriesOf(blocks: readonly Block[], owner: string): Map<string, TermEntry> {
   const map = new Map<string, TermEntry>()
   for (const b of blocks) {
     for (const s of b.sections) {
       if (s.kind === 'effect' && s.body.length > 0) setOnce(map, s.name, { title: s.name, kind: 'effect', source: b.source, sections: [{ ...s, kind: 'text' }] })
     }
   }
+  // "Burn - Hestia" ในหน้า Hestia คือความหมายของ Burn ด้วย
+  const suffix = ` - ${owner}`
+  for (const e of [...map.values()]) if (e.title.endsWith(suffix)) setOnce(map, e.title.slice(0, -suffix.length), e)
   // เรียงสกิลมาก่อนโหนด โหนด Reforge มักใช้ชื่อเดียวกับสกิลที่มันเสริม
   for (const b of [...blocks.filter(x => x.kind === 'skill'), ...blocks.filter(x => x.kind === 'node')]) setOnce(map, b.source.name, { title: b.source.name, kind: 'skill', source: b.source, sections: b.sections })
   // ชื่อที่ไม่มีใครอธิบายแยกไว้ อย่างน้อยพาไปดูที่ที่พูดถึง (สกิลก่อน)
@@ -126,7 +133,7 @@ function plainPattern(names: readonly string[]): RegExp | null {
 
 export function buildTermIndex(character: TermCharacter, tags: readonly string[]): TermIndex {
   const blocks = blocksOf(character)
-  const entries = entriesOf(blocks)
+  const entries = entriesOf(blocks, character.name)
   const skills = blocks.filter(b => b.kind === 'skill')
   const tagByKey = new Map(tags.map(t => [keyOf(t), t]))
   const own = [...entries.values()].filter(e => e.kind !== 'mention' && !character.name.includes(e.title)).map(e => e.title)
@@ -141,7 +148,7 @@ export function buildTermIndex(character: TermCharacter, tags: readonly string[]
     const keys = variants(term)
     const tag = keys.map(k => tagByKey.get(k)).find(t => t !== undefined)
     const known = keys.map(k => entries.get(k)).filter(e => e !== undefined)
-    const entry = known.find(e => e.kind !== 'mention') ?? (tag ? undefined : known[0])
+    const entry = known.find(e => e.kind !== 'mention') ?? keys.map(k => COMMON.get(k)).find(e => e !== undefined) ?? (tag ? undefined : known[0])
     if (entry) return { entry, tag }
     return tag ? { tag } : null
   }

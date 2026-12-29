@@ -26,12 +26,17 @@ describe('หาที่มาของชื่อ', () => {
   it.each([['สกิลติดตัว 1', 'Vivid Glaze'], ['สกิลติดตัวที่ 2', 'Temper'], ['Passive 1', 'Vivid Glaze'], ['อัลติเมท', 'To Hide Treasures'], ['โจมตีปกติ', 'Bone']])(
     '%s → %s', (term, name) => expect(index.find(term)?.entry?.source.name).toBe(name))
   it('ชื่อที่ไม่มีคำอธิบายแยก พาไปสกิลที่พูดถึง', () => expect(index.find('Seal')?.entry).toMatchObject({ kind: 'mention', source: { name: 'To Hide Treasures' } }))
-  it('แท็กกลางมาก่อนการพูดถึงเฉย ๆ', () => expect(index.find('Burn')).toEqual({ tag: 'Burn' }))
+  it('แท็กกลางมาก่อนการพูดถึงเฉย ๆ', () => expect(index.find('Frostbite')).toEqual({ tag: 'Frostbite' }))
   it.each(['น้ำแข็งกัด (Frostbite)', 'Frostbite Damage', 'เย็น / Frostbite'])('รูปอื่นของชื่อ %s', term => expect(index.find(term)).toEqual({ tag: 'Frostbite' }))
   it('โหนด Reforge ตามชื่อที่ไม่มีคำต่อท้าย', () => {
     const node = { id: 'n1', slot: 's2-top-a', name: 'Mist Veil - Reforge', cost: 3, stats: [], description_th: 'ลดคูลดาวน์' }
     const withReforge = buildTermIndex({ ...character, reforge: { nodes: [node], stages: [], presets: [] } }, [])
     expect(withReforge.find('Mist Veil')?.entry).toMatchObject({ kind: 'skill', source: { slot: 'Reforge ขั้น 2' } })
+  })
+  it('สถานะทั่วไปที่ตัวละครไม่ได้อธิบายเอง', () => expect(index.find('Burn')).toMatchObject({ entry: { kind: 'common' }, tag: 'Burn' }))
+  it('ชื่อที่ต่อท้ายด้วยชื่อตัวละครเอง ใช้แทนชื่อสั้นได้', () => {
+    const skills = [{ name: 'Dance', tags: ['โจมตีปกติ'], description: 'ติด [Burn]\n[Burn - Hestia]: ของ Hestia' }]
+    expect(buildTermIndex({ ...character, name: 'Hestia', skills }, ['Burn']).find('Burn')?.entry).toMatchObject({ kind: 'effect', title: 'Burn - Hestia' })
   })
   it('ไม่รู้จัก = null', () => expect(index.find('Nothing')).toBeNull())
 })
