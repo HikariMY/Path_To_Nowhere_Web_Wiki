@@ -43,6 +43,37 @@ describe('หาที่มาของชื่อ', () => {
     const skills = [{ name: 'Steal', tags: ['โจมตีปกติ'], description: 'เก็บ [Artwork]\n[Artworks]: ของที่ขโมยได้' }]
     expect(buildTermIndex({ ...character, skills }, []).find('Artwork')?.entry?.title).toBe('Artworks')
   })
+  it('ชื่อ Shackle กดดูได้', () => {
+    const shackles = [{ stage: 3, cost: 1, name: 'Soul Kiss', bonus: '', bonus_th: 'เพิ่มพลังโจมตี' }]
+    expect(buildTermIndex({ ...character, shackles }, []).find('Soul Kiss')?.entry).toMatchObject({ kind: 'skill', source: { slot: 'Shackle 3' } })
+  })
+  it('นิยามกลางย่อหน้า จบที่บรรทัดเดียวกัน', () => {
+    const skills = [{ name: 'Edict', tags: ['โจมตีปกติ'], description: 'ช่วยตามสถานะ\nสถานะ [Fettered]: มอบโล่ *(40%)\nสถานะ [Unfettered]: มอบรูน' }]
+    const fettered = buildTermIndex({ ...character, skills }, []).find('Fettered')?.entry
+    expect(fettered?.kind).toBe('effect')
+    expect(fettered?.sections[0].body.map(p => p.text).join('')).toBe('มอบโล่ (40%)')
+  })
+  it('ข้อความเสริมกลางย่อหน้าไม่แทนความหมายของสถานะ', () => {
+    const skills = [{ name: 'Shot', tags: ['โจมตีปกติ'], description: 'ยิง\nสถานะ [Corruption]: แรงขึ้น' }]
+    const overview_cards = [{ title: 'Initial Attribute', content: '[Corruption - Shin]: เพิ่มพลังโจมตี 8%' }]
+    expect(buildTermIndex({ ...character, name: 'Shin', skills, overview_cards }, []).find('Corruption')?.entry?.title).toBe('Corruption - Shin')
+  })
+  it('ส่วนของชื่อใช้ได้เมื่อมีชื่อเดียว', () => {
+    const one = [{ name: 'Shut', tags: ['โจมตีปกติ'], description: 'เข้าสู่ [Invigorate]\n\n[Invigorate - Matrix]: ขยายระยะ' }]
+    const two = [{ ...one[0], description: one[0].description + '\n\n[Invigorate - Drone]: เร็วขึ้น' }]
+    expect(buildTermIndex({ ...character, skills: one }, []).find('Invigorate')?.entry?.title).toBe('Invigorate - Matrix')
+    expect(buildTermIndex({ ...character, skills: two }, []).find('Invigorate')?.entry?.kind).toBe('mention')
+  })
+  it('Mania และคำอธิบายในการ์ดภาพรวม', () => {
+    const overview_cards = [{ title: 'Mania Intensify', content: 'Blaze\nเพิ่ม 10%\n\n[Seal]\nคือตราผนึก' }]
+    const shackles = [{ stage: 1, cost: 1, bonus: '', bonus_th: 'Mania Intensify [Blazing Burn] แรงขึ้น' }]
+    const mania = buildTermIndex({ ...character, shackles, overview_cards }, [])
+    expect(mania.find('Blaze')?.entry).toMatchObject({ kind: 'skill', source: { slot: 'Mania Intensify' } })
+    expect(linkText(mania, 'อัลติเมทและ Mania Intensify แรงขึ้น').map(p => p.kind)).toContain('term')
+    expect(mania.find('Mania Intensify')?.entry?.title).toBe('Blaze')
+    expect(mania.find('Blazing Burn')?.entry?.title).toBe('Blaze')
+    expect(mania.find('Seal')?.entry).toMatchObject({ kind: 'effect', sections: [{ body: [{ text: 'คือตราผนึก' }] }] })
+  })
   it('ไม่รู้จัก = null', () => expect(index.find('Nothing')).toBeNull())
 })
 
