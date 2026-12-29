@@ -58,6 +58,13 @@ describe('หาที่มาของชื่อ', () => {
     const overview_cards = [{ title: 'Initial Attribute', content: '[Corruption - Shin]: เพิ่มพลังโจมตี 8%' }]
     expect(buildTermIndex({ ...character, name: 'Shin', skills, overview_cards }, []).find('Corruption')?.entry?.title).toBe('Corruption - Shin')
   })
+  it('ความหมายทั่วไปกับของตัวเองแยกกัน แม้เขียนเป็นหัวข้อบรรทัดเดี่ยว', () => {
+    const skills = [{ name: 'Strike', tags: ['โจมตีปกติ'], description: 'ติด [Life Loss]\n\n[Life Loss - Jasmine]\nวินาทีละ 175%' }]
+    const overview_cards = [{ title: 'Mania Intensify', content: 'Sting\nแรงขึ้น\n\n[Life Loss]\nเสียหายต่อเนื่อง' }]
+    const jasmine = buildTermIndex({ ...character, name: 'Jasmine', skills, overview_cards }, [])
+    expect(jasmine.find('Life Loss')?.entry?.title).toBe('Life Loss')
+    expect(jasmine.find('Life Loss - Jasmine')?.entry).toMatchObject({ kind: 'effect', title: 'Life Loss - Jasmine' })
+  })
   it('ส่วนของชื่อใช้ได้เมื่อมีชื่อเดียว', () => {
     const one = [{ name: 'Shut', tags: ['โจมตีปกติ'], description: 'เข้าสู่ [Invigorate]\n\n[Invigorate - Matrix]: ขยายระยะ' }]
     const two = [{ ...one[0], description: one[0].description + '\n\n[Invigorate - Drone]: เร็วขึ้น' }]
