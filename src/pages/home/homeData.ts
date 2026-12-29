@@ -1,4 +1,4 @@
-import { cachedLoad } from '../../lib/cachedLoad'
+import { cachedLoad, type CachedLoad } from '../../lib/cachedLoad'
 import { newestFirst } from '../../lib/officialPosts'
 import { loadRoster, type SiteCharacter } from '../../lib/siteRoster'
 import { supabase } from '../../lib/supabase'
@@ -17,7 +17,7 @@ export interface HomeData {
 }
 
 /** รายชื่อตัวละครโหลดไม่ได้ = ทั้งหน้าไม่ได้ · ส่วนอื่นพลาดได้โดยหน้าที่เหลือยังอยู่ */
-export const loadHome = cachedLoad(async (): Promise<HomeData> => {
+export const loadHome: CachedLoad<HomeData> = cachedLoad(async (): Promise<HomeData> => {
   const [roster, events, posts, brands, modes] = await Promise.all([
     loadRoster(),
     supabase.from('events').select('*').eq('is_active', true),
@@ -26,7 +26,10 @@ export const loadHome = cachedLoad(async (): Promise<HomeData> => {
     supabase.from('game_modes').select('id', { count: 'exact', head: true }),
   ])
   for (const result of [events, posts, brands, modes]) {
-    if (result.error) console.error('โหลดข้อมูลบางส่วนของหน้าแรกไม่สำเร็จ', result.error)
+    if (!result.error) continue
+    console.error('โหลดข้อมูลบางส่วนของหน้าแรกไม่สำเร็จ', result.error)
+    // ผลไม่ครบไม่จำไว้ เปิดหน้าอีกครั้งจะลองโหลดใหม่
+    loadHome.clear()
   }
   return {
     roster,

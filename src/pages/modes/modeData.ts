@@ -1,4 +1,4 @@
-import { cachedLoad } from '../../lib/cachedLoad'
+import { cachedLoad, type CachedLoad } from '../../lib/cachedLoad'
 import { eventLeft, fullDate } from '../../lib/eventBoard'
 import { seasonState } from '../../lib/gameModes'
 import { supabase } from '../../lib/supabase'
@@ -6,14 +6,17 @@ import type { GameModeRow, GameModeSourceRow } from '../../types'
 
 export interface ModeCatalog { modes: GameModeRow[]; sources: GameModeSourceRow[] }
 
-export const loadModes = cachedLoad(async (): Promise<ModeCatalog> => {
+export const loadModes: CachedLoad<ModeCatalog> = cachedLoad(async (): Promise<ModeCatalog> => {
   const [modes, sources] = await Promise.all([
     supabase.from('game_modes').select('*').order('sort_order').order('name'),
     supabase.from('game_mode_sources').select('*').order('sort_order'),
   ])
   if (modes.error) throw modes.error
   // แหล่งอ้างอิงโหลดไม่ได้ ยังอ่านไกด์ได้
-  if (sources.error) console.error('โหลดแหล่งอ้างอิงไม่สำเร็จ', sources.error)
+  if (sources.error) {
+    console.error('โหลดแหล่งอ้างอิงไม่สำเร็จ', sources.error)
+    loadModes.clear()
+  }
   return { modes: modes.data as GameModeRow[], sources: (sources.data ?? []) as GameModeSourceRow[] }
 })
 

@@ -3,10 +3,12 @@ import { useLocation, useNavigationType } from 'react-router-dom'
 
 /** ใส่ใน state ของลิงก์ที่ไม่ควรเด้งขึ้นบนสุด */
 export const KEEP_SCROLL = { keepScroll: true } as const
+/** ใส่ใน state ของลิงก์ที่ต้องขึ้นบนสุดแม้อยู่หน้าเดิม เช่น ผลค้นหาที่เปลี่ยนแค่ตัวกรอง */
+export const TO_TOP = { toTop: true } as const
 const GIVE_UP_AFTER = 1500
 
-const keepsScroll = (state: unknown): boolean =>
-  typeof state === 'object' && state !== null && 'keepScroll' in state && state.keepScroll === true
+const has = (state: unknown, flag: 'keepScroll' | 'toTop'): boolean =>
+  typeof state === 'object' && state !== null && (state as Record<string, unknown>)[flag] === true
 
 /** เปิดหน้าใหม่ = เริ่มจากบนสุด · กดย้อนกลับ = กลับไปจุดที่เลื่อนค้างไว้ (รอจนข้อมูลขึ้นครบพอให้เลื่อนถึง) */
 export function useScrollMemory(): void {
@@ -23,7 +25,9 @@ export function useScrollMemory(): void {
 
   useEffect(() => {
     const seen = spots.current
-    const save = () => seen.set(key, window.scrollY)
+    const save = () => { seen.set(key, window.scrollY) }
+    // หน้าที่ไม่ได้เลื่อนเลยก็ต้องจำจุดไว้ ไม่งั้นย้อนกลับมาจะเด้งขึ้นบนสุด
+    if (!seen.has(key)) save()
     window.addEventListener('scroll', save, { passive: true })
     return () => window.removeEventListener('scroll', save)
   }, [key])
@@ -31,9 +35,9 @@ export function useScrollMemory(): void {
   useLayoutEffect(() => {
     const moved = lastPath.current !== pathname
     lastPath.current = pathname
-    if (!moved || hash) return
+    if (hash || (!moved && !(type === 'PUSH' && has(state, 'toTop')))) return
     if (type !== 'POP') {
-      if (!keepsScroll(state)) window.scrollTo(0, 0)
+      if (!has(state, 'keepScroll')) window.scrollTo(0, 0)
       return
     }
     const target = spots.current.get(key) ?? 0

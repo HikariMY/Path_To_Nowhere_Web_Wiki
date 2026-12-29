@@ -44,7 +44,7 @@ function pieceText(slots: readonly CbSlotView[]): string {
 
 /** Crimebrand ชุดเดียวกันหลายช่องรวมเป็นบรรทัดเดียว */
 function Kit({ member, lookup }: { member: TeamMember; lookup: TeamLookup }) {
-  const { slots } = memberCrimebrands(member, lookup.buildById)
+  const { slots, buildName } = memberCrimebrands(member, lookup.buildById)
   const ids = [...new Set(slots.map(s => s.cb_id))]
   const worn = ids.flatMap(id => {
     const brand = lookup.brandById.get(id)
@@ -53,6 +53,7 @@ function Kit({ member, lookup }: { member: TeamMember; lookup: TeamLookup }) {
   if (worn.length === 0) return <div className="kit"><p className="soft small">ยังไม่ระบุ Crimebrand</p></div>
   return (
     <div className="kit">
+      {buildName && <p className="soft small">{buildName}</p>}
       {worn.map(({ brand, used }) => (
         <Link key={brand.id} to={`/crimebrands/${brand.slug}`}>
           {brand.icon_url ? <img src={brand.icon_url} alt="" loading="lazy" /> : <span />}

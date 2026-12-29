@@ -10,6 +10,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { shortDate } from '../../lib/eventBoard'
 import { newestFirst, parsePostLink, postTime, postUrl, POST_SUMMARY_MAX } from '../../lib/officialPosts'
 import { supabase } from '../../lib/supabase'
+import { loadHome } from '../home/homeData'
 import type { OfficialPostRow } from '../../types'
 
 const UNIQUE_VIOLATION = '23505'
@@ -30,7 +31,7 @@ export function AdminOfficialPostsPage() {
   const [loadFailed, setLoadFailed] = useState(false)
   const [saving, setSaving] = useState(false)
   const [round, setRound] = useState(0)
-  const reload = useCallback(() => setRound(r => r + 1), [])
+  const reload = useCallback(() => { loadHome.clear(); setRound(r => r + 1) }, [])
 
   useEffect(() => {
     let cancelled = false
