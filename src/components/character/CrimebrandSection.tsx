@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, ChevronDown } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
+import { exclusivePlace, placeKey } from '../../lib/terms'
 import type { Character, SkillRange } from '../../types/models'
 import type { CharacterCrimebrandBuildRow, CrimebrandRow } from '../../types/database.types'
 import { RichText } from './RichText'
@@ -88,7 +89,7 @@ function ExclusiveCard({ data }: { data: Exclusive }) {
       <div>
         <p className="cf-stamp">ชิ้นเฉพาะตัว</p>
         <h3>{data.name}</h3>
-        {data.description && <p className="cf-text"><RichText text={data.description} /></p>}
+        {data.description && <p className="cf-text"><RichText text={data.description} from={placeKey(exclusivePlace(data.name))} /></p>}
         {data.hasRange && (data.range?.cells?.length ?? 0) > 0 && <RangeGrid range={data.range as SkillRange} />}
         {quote && <p className="cf-quote">“{quote}”</p>}
       </div>

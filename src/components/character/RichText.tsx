@@ -6,7 +6,7 @@ import { TermsContext } from './termsContext'
 export function InlineText({ parts, slots = false, from, plain = false }: {
   parts: readonly Inline[]
   slots?: boolean
-  /** ชื่อสกิลที่ข้อความนี้อยู่ กันลิงก์ที่พากลับมาที่เดิม */
+  /** placeKey ของข้อความนี้ กันลิงก์ที่พากลับมาที่เดิม */
   from?: string
   /** ข้อความที่อยู่ในปุ่ม หรือเป็นของตัวละครอื่น ห้ามมีลิงก์ */
   plain?: boolean
@@ -19,6 +19,8 @@ export function InlineText({ parts, slots = false, from, plain = false }: {
     if (part.kind === 'num') return <b key={i} className="cf-num">{part.text}</b>
     const open = terms?.open(part.text, from)
     if (open) return <button key={i} type="button" className="cf-term" aria-haspopup="dialog" onClick={open}>{part.text}</button>
+    // ชื่อที่จับได้เองแต่ไม่มีที่ให้ไป ปล่อยเป็นข้อความธรรมดา
+    if (!parts.includes(part)) return <Fragment key={i}>{part.text}</Fragment>
     return <mark key={i}>{part.text}</mark>
   })
 }

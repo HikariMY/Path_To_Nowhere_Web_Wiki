@@ -19,7 +19,7 @@ import { encodeBuild, parseReforge } from '../../lib/reforge'
 import { REFORGE_IN_GLOBAL } from '../../lib/serverStatus'
 import { parseSkins } from '../../lib/skins'
 import { supabase } from '../../lib/supabase'
-import { buildTermIndex, type TermEntry } from '../../lib/terms'
+import { buildTermIndex, entryKey, type TermEntry } from '../../lib/terms'
 import type { Character, CharacterSkill, ReforgeGuideBuild, ShackleBreak } from '../../types/models'
 import { CharacterGuidesSection } from './CharacterGuidesSection'
 import { CharacterReforgeTab } from './CharacterReforgeTab'
@@ -119,8 +119,7 @@ function CharacterFile({ character, roster }: { character: Character; roster: re
       if (!hit) return null
       const { entry, tag } = hit
       if (!entry) return () => { setOpenTerm(null); setOpenTag(tag) }
-      const isHere = entry.title === from || (entry.kind === 'mention' && entry.source.name === from)
-      return isHere ? null : () => setOpenTerm({ entry, tag })
+      return entryKey(entry) === from ? null : () => setOpenTerm({ entry, tag })
     }
     return { index, open }
   }, [character, descriptions])
@@ -182,7 +181,7 @@ function CharacterFile({ character, roster }: { character: Character; roster: re
         </div>
 
         {openTag && <TagDialog tag={openTag} description={descriptions[openTag]} roster={roster.filter(c => c.id !== character.id)} onClose={() => setOpenTag(null)} />}
-        {openTerm && <TermDialog {...openTerm} onTag={tag => { setOpenTerm(null); setOpenTag(tag) }} onClose={() => setOpenTerm(null)} />}
+        {openTerm && <TermDialog key={entryKey(openTerm.entry)} {...openTerm} onTag={tag => { setOpenTerm(null); setOpenTag(tag) }} onClose={() => setOpenTerm(null)} />}
       </article>
     </TermsContext>
   )

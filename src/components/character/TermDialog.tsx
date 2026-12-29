@@ -1,5 +1,5 @@
 import { MAX_SKILL_LEVEL } from '../../lib/skillText'
-import type { TermEntry } from '../../lib/terms'
+import { entryKey, type TermEntry } from '../../lib/terms'
 import { FileDialog } from './FileDialog'
 import { InlineText } from './RichText'
 
@@ -27,7 +27,7 @@ export function TermDialog({ entry, tag, onTag, onClose }: {
       {entry.sections.map((s, i) => (
         <p key={i} className="cf-text">
           {s.kind === 'effect' && <strong>{s.name}: </strong>}
-          <InlineText parts={s.body} from={entry.title} />
+          <InlineText parts={s.body} from={entryKey(entry)} />
         </p>
       ))}
       {source.leveled && entry.sections.some(s => s.body.some(p => p.kind === 'num')) && <p className="cf-soft cf-small">ตัวเลขที่ Lv.{MAX_SKILL_LEVEL}</p>}

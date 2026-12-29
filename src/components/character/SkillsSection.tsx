@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { MAX_SKILL_LEVEL, describeSkill, levelRows, levelText, skillKind, type SkillKind } from '../../lib/skillText'
 import { skillRanges } from '../../lib/skillRange'
+import { overviewPlace, placeKey, skillPlace } from '../../lib/terms'
 import type { CharacterSkill } from '../../types/models'
 import { InlineText, RichText } from './RichText'
 import { RangeGrid } from './parts'
@@ -33,11 +34,11 @@ function SkillCard({ skill, level }: { skill: CharacterSkill; level: number }) {
         <div>
           {value && <p className="cf-level"><LevelValue text={value} /></p>}
           {sections.map((s, i) => (s.kind === 'text'
-            ? <p key={i} className="cf-text"><InlineText parts={s.body} from={skill.name} /></p>
+            ? <p key={i} className="cf-text"><InlineText parts={s.body} from={placeKey(skillPlace(skill))} /></p>
             : (
               <details key={i} className="cf-effect" open={s.scaled}>
                 <summary><span>{s.name}{s.note && <small>{s.note}</small>}</span><ChevronDown size={20} aria-hidden="true" /></summary>
-                <p className="cf-text"><InlineText parts={s.body} from={skill.name} /></p>
+                <p className="cf-text"><InlineText parts={s.body} from={placeKey(skillPlace(skill))} /></p>
               </details>
             )))}
           {unscaled && <p className="cf-soft cf-small">ตัวเลขในคำอธิบายเป็นค่าที่ Lv.{MAX_SKILL_LEVEL}</p>}
@@ -89,7 +90,7 @@ export function SkillsSection({ skills, overview }: {
           {notes.map((o, i) => (
             <details key={i} className="cf-fold">
               <summary>{o.title}<ChevronDown size={20} aria-hidden="true" /></summary>
-              <p className="cf-text"><RichText text={o.content} /></p>
+              <p className="cf-text"><RichText text={o.content} from={placeKey(overviewPlace(o.title))} /></p>
             </details>
           ))}
         </div>
