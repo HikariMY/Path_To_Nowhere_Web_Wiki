@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { PenLine, ThumbsUp, LogIn } from 'lucide-react'
+import { PenLine } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../components/ui/Toast'
@@ -18,7 +17,6 @@ import { toGuideBuild } from '../../lib/reforge'
 import { useExAnchorOptions } from '../../hooks/useExAnchorOptions'
 import { cn, formatRelativeTime } from '../../lib/utils'
 import { describeWriteError } from '../../lib/moderation'
-import { GuideComments } from '../../components/guides/GuideComments'
 
 export function CharacterGuidesTab({ characterId, skills, shackles, reforge = null, jobClass = '', onOpenReforge, onCountChange }: {
   characterId: string
@@ -31,14 +29,14 @@ export function CharacterGuidesTab({ characterId, skills, shackles, reforge = nu
   onCountChange?: (count: number) => void
 }) {
   const exOptions = useExAnchorOptions(jobClass, !!reforge)
-  const { user, profile, isAdmin } = useAuth()
+  const { user, isAdmin } = useAuth()
   const { toast } = useToast()
 
-  const [guides, setGuides] = useState<GuideWithAuthor[]>([])
+  const [allGuides, setGuides] = useState<GuideWithAuthor[]>([])
+  // แท็บนี้เป็นไกด์ของทีมงาน — ไกด์ที่ผู้เล่นคนอื่นเขียนไว้ให้แอดมินเห็นคนเดียว
+  const guides = isAdmin ? allGuides : allGuides.filter(g => g.author?.role === 'admin')
   const [loading, setLoading] = useState(true)
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [votedIds, setVotedIds] = useState<Set<string>>(new Set())
-  const [voting, setVoting] = useState<string | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
 
   const [editorOpen, setEditorOpen] = useState(false)
@@ -62,8 +60,7 @@ export function CharacterGuidesTab({ characterId, skills, shackles, reforge = nu
         .from('character_guides')
         .select('*, author:profiles(id, username, display_name, avatar_url, role)')
         .eq('character_id', characterId)
-        .order('upvotes', { ascending: false })
-        .order('created_at', { ascending: false })
+        .order('updated_at', { ascending: false })
       if (cancelled) return
       if (error) {
         // อย่าโยน error ดิบของ Postgres ใส่หน้าคนอ่าน — เก็บไว้ใน console พอ
@@ -85,17 +82,6 @@ export function CharacterGuidesTab({ characterId, skills, shackles, reforge = nu
     if (!loading && !loadError) onCountChange?.(guides.length)
   }, [guides.length, loading, loadError, onCountChange])
 
-  // โหวตของเราเอง — ใช้ทำปุ่มให้เป็นสถานะกดแล้ว
-  useEffect(() => {
-    if (!user) return
-    let cancelled = false
-    supabase.from('character_guide_votes').select('guide_id').eq('user_id', user.id)
-      .then(({ data }) => {
-        if (!cancelled) setVotedIds(new Set((data || []).map(v => v.guide_id as string)))
-      })
-    return () => { cancelled = true }
-  }, [user])
-
   // ตัวเลือก Crimebrand / ตัวละคร โหลดครั้งเดียว
   useEffect(() => {
     supabase.from('crimebrands').select('id,name').order('release_order', { ascending: false })
@@ -108,7 +94,7 @@ export function CharacterGuidesTab({ characterId, skills, shackles, reforge = nu
       })
   }, [])
 
-  const selected = guides.find(g => g.id === selectedId) || null
+  const selected = guides.find(g => g.id === selectedId) ?? guides[0] ?? null
 
   const openCreate = () => {
     setEditingId(null)
@@ -167,64 +153,30 @@ export function CharacterGuidesTab({ characterId, skills, shackles, reforge = nu
     if (selectedId === g.id) setSelectedId(null)
   }
 
-  const handleVote = async (g: GuideWithAuthor) => {
-    if (!user) { toast('เข้าสู่ระบบก่อนจึงจะโหวตได้', 'error'); return }
-    setVoting(g.id)
-    const already = votedIds.has(g.id)
-    const { error } = already
-      ? await supabase.from('character_guide_votes').delete().eq('guide_id', g.id).eq('user_id', user.id)
-      : await supabase.from('character_guide_votes').insert({ guide_id: g.id, user_id: user.id })
-    setVoting(null)
-    if (error) { toast(error.message, 'error'); return }
-
-    setVotedIds(prev => {
-      const next = new Set(prev)
-      if (already) next.delete(g.id); else next.add(g.id)
-      return next
-    })
-    setGuides(prev => prev.map(x => x.id === g.id ? { ...x, upvotes: x.upvotes + (already ? -1 : 1) } : x))
-  }
-
   if (loading) {
     return <div className="flex justify-center py-12"><Spinner /></div>
   }
 
-  const canEdit = (g: GuideWithAuthor) => !!user && (g.author_id === user.id || isAdmin)
-  const others = guides.filter(g => g.id !== selectedId)
+  const others = guides.filter(g => g.id !== selected?.id)
 
   return (
     <div className="space-y-4">
-      {/* แถบหัว — เขียนไกด์ */}
+      {/* แถบหัว — แอดมินเขียนไกด์จากตรงนี้ */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-ptn-border bg-ptn-surface px-4 py-3">
         <div>
-          <p className="font-heading font-bold text-ptn-text">ไกด์โดยผู้เล่น</p>
+          <p className="font-heading font-bold text-ptn-text">ไกด์จากทีมงาน</p>
           <p className="text-xs text-ptn-muted">
             {guides.length > 0
-              ? `มี ${guides.length} ไกด์ · เรียงตามคะแนนโหวต`
-              : 'ยังไม่มีใครเขียนไกด์ให้ตัวละครนี้'}
+              ? `มี ${guides.length} ไกด์`
+              : 'ยังไม่มีไกด์สำหรับตัวละครนี้'}
           </p>
         </div>
-        {user && profile ? (
-          <Button size="sm" onClick={openCreate}><PenLine size={14} /> เขียนไกด์</Button>
-        ) : (
-          <Link to="/login">
-            <Button size="sm" variant="secondary"><LogIn size={14} /> เข้าสู่ระบบเพื่อเขียนไกด์</Button>
-          </Link>
-        )}
+        {isAdmin && <Button size="sm" onClick={openCreate}><PenLine size={14} /> เขียนไกด์</Button>}
       </div>
 
       {loadError && (
         <Card className="border-amber-500/30 bg-amber-500/5 p-4 text-center text-sm text-amber-400">
           {loadError}
-        </Card>
-      )}
-
-      {!loadError && guides.length === 0 && (
-        <Card className="p-10 text-center">
-          <p className="text-ptn-muted">ยังไม่มีไกด์สำหรับตัวละครนี้</p>
-          <p className="mt-1 text-sm text-ptn-disabled">
-            {user ? 'เป็นคนแรกที่เขียนได้เลย' : 'เข้าสู่ระบบแล้วมาเป็นคนแรกที่เขียนได้เลย'}
-          </p>
         </Card>
       )}
 
@@ -235,10 +187,7 @@ export function CharacterGuidesTab({ characterId, skills, shackles, reforge = nu
           shackles={shackles}
           ecbName={ecbOptions.find(c => c.id === selected.recommended_ecb_id)?.name ?? null}
           team={selected.recommended_team.map(id => teamInfo[id]).filter(Boolean)}
-          voted={votedIds.has(selected.id)}
-          voting={voting === selected.id}
-          onVote={() => handleVote(selected)}
-          canEdit={canEdit(selected)}
+          canEdit={isAdmin}
           onEdit={() => openEdit(selected)}
           onDelete={() => handleDelete(selected)}
           reforge={reforge}
@@ -246,9 +195,6 @@ export function CharacterGuidesTab({ characterId, skills, shackles, reforge = nu
           onOpenReforge={onOpenReforge}
         />
       )}
-
-      {/* key = ไกด์ — สลับไกด์แล้วล้างข้อความที่พิมพ์ค้าง / สถานะแก้ไข */}
-      {selected && <GuideComments key={selected.id} guideId={selected.id} />}
 
       {/* ไกด์อื่น ๆ — คลิกเพื่อสลับมาอ่าน */}
       {others.length > 0 && (
@@ -266,9 +212,6 @@ export function CharacterGuidesTab({ characterId, skills, shackles, reforge = nu
                   'transition-colors hover:border-ptn-red/40 hover:bg-ptn-elevated',
                 )}
               >
-                <span className="flex shrink-0 items-center gap-1 rounded border border-ptn-border px-2 py-1 text-xs text-ptn-muted">
-                  <ThumbsUp size={11} />{g.upvotes}
-                </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-ptn-text">{g.title}</span>
                   <span className="block truncate text-xs text-ptn-muted">

@@ -70,7 +70,7 @@ src/
 │   ├── crimebrands/
 │   ├── forum/      หน้ากระทู้เก่า (แอดมินเท่านั้น ฟอรัมปิดแล้ว)
 │   ├── profile/
-│   └── tier-lists/ สร้าง/แก้ไขแบบ drag-and-drop + โหวต
+│   └── tier-lists/ สร้าง/แก้ไขแบบ drag-and-drop (แอดมินเท่านั้น)
 └── types/          database.types.ts (โครง DB), models.ts (โครง JSONB + type ที่ join แล้ว)
 ```
 

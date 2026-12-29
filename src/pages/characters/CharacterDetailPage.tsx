@@ -30,7 +30,7 @@ const TABS = [
   { id: 'shackles', label: 'Shackles' },
   { id: 'story',    label: 'เรื่องราว' },
   { id: 'reforge',  label: 'Reforge' },  // แสดงเฉพาะตัวละครที่มีข้อมูล Reforge
-  { id: 'guides',   label: 'ไกด์โดยผู้เล่น' },
+  { id: 'guides',   label: 'ไกด์' },
 ]
 
 // ---- Shackle icon --------------------------------------------------------

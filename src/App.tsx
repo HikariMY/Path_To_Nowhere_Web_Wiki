@@ -81,11 +81,11 @@ export default function App() {
               {/* Tier Lists */}
               <Route path="tier-lists" element={<TierListsPage />} />
               <Route path="tier-lists/create" element={
-                <ProtectedRoute><TierListCreatePage /></ProtectedRoute>
+                <ProtectedRoute requiredRole="admin"><TierListCreatePage /></ProtectedRoute>
               } />
               <Route path="tier-lists/:id" element={<TierListDetailPage />} />
               <Route path="tier-lists/:id/edit" element={
-                <ProtectedRoute><TierListCreatePage /></ProtectedRoute>
+                <ProtectedRoute requiredRole="admin"><TierListCreatePage /></ProtectedRoute>
               } />
 
               {/* Team Builder */}

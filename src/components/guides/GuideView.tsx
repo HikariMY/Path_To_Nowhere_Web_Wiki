@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ChevronDown, ThumbsUp, Pencil, Trash2, ListOrdered,
+  ChevronDown, Pencil, Trash2, ListOrdered,
   BarChart3, Link2, Gem, Users, AlertTriangle,
 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
@@ -14,7 +14,6 @@ import { GuideReforgeBuild } from './GuideReforgeBuild'
 import { Card } from '../ui/Card'
 import { Avatar } from '../ui/Avatar'
 import { cn, daysSince, formatRelativeTime } from '../../lib/utils'
-import { ReportButton } from '../moderation/ReportButton'
 
 /** ไกด์ที่เก่ากว่านี้ (วัน) จะขึ้นป้ายเตือนว่าอาจล้าสมัย */
 const STALE_AFTER_DAYS = 120
@@ -169,7 +168,7 @@ function GuideSectionBlock({ heading, body }: { heading: string; body: string })
 
 export function GuideView({
   guide, skills, shackles, ecbName, team,
-  voted, voting, onVote, canEdit, onEdit, onDelete,
+  canEdit, onEdit, onDelete,
   reforge = null, exOptions = [], onOpenReforge,
 }: {
   guide: GuideWithAuthor
@@ -177,9 +176,6 @@ export function GuideView({
   shackles: ShackleBreak[]
   ecbName: string | null
   team: TeamMate[]
-  voted: boolean
-  voting: boolean
-  onVote: () => void
   canEdit: boolean
   onEdit: () => void
   onDelete: () => void
@@ -197,21 +193,6 @@ export function GuideView({
     <Card className="overflow-hidden">
       {/* หัวไกด์ — ใคร เมื่อไหร่ แพตช์ไหน */}
       <div className="flex flex-wrap items-center gap-3 border-b border-ptn-border bg-ptn-elevated/40 px-4 py-3">
-        <button
-          onClick={onVote}
-          disabled={voting}
-          title={voted ? 'ยกเลิกโหวต' : 'ไกด์นี้มีประโยชน์'}
-          className={cn(
-            'flex shrink-0 flex-col items-center rounded-lg border px-2.5 py-1 transition-colors disabled:opacity-50',
-            voted
-              ? 'border-ptn-red/40 bg-ptn-red/15 text-ptn-red'
-              : 'border-ptn-border text-ptn-muted hover:border-ptn-red/40 hover:text-ptn-red',
-          )}
-        >
-          <ThumbsUp size={14} className={voted ? 'fill-current' : ''} />
-          <span className="text-xs font-bold">{guide.upvotes}</span>
-        </button>
-
         <div className="min-w-0 flex-1">
           <p className="font-heading text-lg font-bold leading-tight text-ptn-text">{guide.title}</p>
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ptn-muted">
@@ -242,7 +223,6 @@ export function GuideView({
             </button>
           </div>
         )}
-        <ReportButton targetType="character_guide" targetId={guide.id} authorId={guide.author_id} className="shrink-0" />
       </div>
 
       {stale && (

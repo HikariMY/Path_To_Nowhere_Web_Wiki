@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { ChevronLeft, ThumbsUp, Crown, Edit2, Trash2, Clock, ExternalLink } from 'lucide-react'
+import { ChevronLeft, Crown, Edit2, Trash2, Clock, ExternalLink } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import type { TierListWithAuthor, Character, TierRow, TierListMeta } from '../../types'
 import { Button } from '../../components/ui/Button'
@@ -11,7 +11,6 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../components/ui/Toast'
 import { cn, formatRelativeTime } from '../../lib/utils'
 import { TierCharCard, TierLabel, TierLegend, TierMarkBadge, TierServerBadges } from '../../components/tier-lists/TierParts'
-import { ReportButton } from '../../components/moderation/ReportButton'
 import { charsInColumn, findPlacement, readCharDetail, readTierListMeta, safeHttpUrl } from '../../lib/tierList'
 import { tierMark } from '../../lib/tierMarks'
 
@@ -20,7 +19,7 @@ type OtherList = { id: string; server: TierListMeta['server']; tiers: TierRow[] 
 
 export function TierListDetailPage() {
   const { id } = useParams<{ id: string }>()
-  const { user, profile, isAdmin } = useAuth()
+  const { isAdmin, loading: authLoading } = useAuth()
   const { toast } = useToast()
   const navigate = useNavigate()
   const [tierList, setTierList] = useState<TierListWithAuthor | null>(null)
@@ -30,7 +29,6 @@ export function TierListDetailPage() {
   const [selectedFor, setSelectedFor] = useState<{ listId: string; charId: string } | null>(null)
   const other = otherFor?.listId === id ? otherFor.list : null
   const selected = selectedFor?.listId === id ? selectedFor.charId : null
-  const [hasVoted, setHasVoted] = useState(false)
   const [loading, setLoading] = useState(true)
   const infoRef = useRef<HTMLElement>(null)
 
@@ -42,7 +40,6 @@ export function TierListDetailPage() {
       requestAnimationFrame(() => infoRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }))
     }
   }
-  const [voting, setVoting] = useState(false)
 
   useEffect(() => {
     const fetchAll = async () => {
@@ -79,36 +76,11 @@ export function TierListDetailPage() {
           const o = !error && others?.[0]
           if (o) setOtherFor({ listId: id as string, list: { id: o.id, server: readTierListMeta(o as Record<string, unknown>).server, tiers: o.tiers as TierRow[] } })
         }
-        // Check if user voted
-        if (user) {
-          const { data: vote } = await supabase
-            .from('tier_list_votes')
-            .select('id')
-            .eq('tier_list_id', id)
-            .eq('user_id', user.id)
-            .single()
-          setHasVoted(!!vote)
-        }
       }
       setLoading(false)
     }
     fetchAll()
-  }, [id, user])
-
-  const handleVote = async () => {
-    if (!user) { toast('กรุณาเข้าสู่ระบบก่อน', 'error'); return }
-    setVoting(true)
-    if (hasVoted) {
-      await supabase.from('tier_list_votes').delete().eq('tier_list_id', id).eq('user_id', user.id)
-      setHasVoted(false)
-      setTierList(prev => prev ? { ...prev, upvotes: prev.upvotes - 1 } : prev)
-    } else {
-      await supabase.from('tier_list_votes').insert({ tier_list_id: id as string, user_id: user.id } as never)
-      setHasVoted(true)
-      setTierList(prev => prev ? { ...prev, upvotes: prev.upvotes + 1 } : prev)
-    }
-    setVoting(false)
-  }
+  }, [id])
 
   const handleDelete = async () => {
     if (!confirm('ยืนยันการลบเทียร์ลิสต์นี้?')) return
@@ -117,8 +89,9 @@ export function TierListDetailPage() {
     navigate('/tier-lists')
   }
 
-  if (loading) return <PageLoader />
-  if (!tierList) return (
+  if (loading || authLoading) return <PageLoader />
+  // เทียร์ลิสต์ที่ผู้เล่นเคยสร้างปิดแล้ว — เหลือให้แอดมินเปิดจากหลังบ้าน
+  if (!tierList || (!tierList.is_official && !isAdmin)) return (
     <div className="text-center py-20 text-ptn-muted">
       ไม่พบเทียร์ลิสต์นี้ <Link to="/tier-lists" className="text-ptn-cyan hover:underline ml-2">กลับ</Link>
     </div>
@@ -128,7 +101,6 @@ export function TierListDetailPage() {
   const meta = readTierListMeta(tierList as unknown as Record<string, unknown>)
   const cols = meta.roleColumns
   const charMap = Object.fromEntries(characters.map(c => [c.id, c]))
-  const canEdit = user && (profile?.id === tierList.author_id || isAdmin)
   const sourceUrl = safeHttpUrl(meta.source?.url)
   const originalUrl = safeHttpUrl(meta.source?.original_url)
 
@@ -192,16 +164,7 @@ export function TierListDetailPage() {
             </div>
           </div>
           <div className="flex flex-col items-center gap-2">
-            <Button
-              variant={hasVoted ? 'primary' : 'outline'}
-              size="sm"
-              onClick={handleVote}
-              loading={voting}
-            >
-              <ThumbsUp size={14} />
-              {tierList.upvotes}
-            </Button>
-            {canEdit && (
+            {isAdmin && (
               <div className="flex gap-1">
                 <Link to={`/tier-lists/${id}/edit`}>
                   <Button variant="ghost" size="sm"><Edit2 size={13} /></Button>
@@ -211,7 +174,6 @@ export function TierListDetailPage() {
                 </Button>
               </div>
             )}
-            <ReportButton targetType="tier_list" targetId={tierList.id} authorId={tierList.author_id} />
           </div>
         </div>
       </Card>

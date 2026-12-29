@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BarChart3, ThumbsUp, Crown, Plus, Clock } from 'lucide-react'
+import { BarChart3, Crown, Plus, Clock } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import type { TierListWithAuthor } from '../../types'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Avatar } from '../../components/ui/Avatar'
-import { Tabs } from '../../components/ui/Tabs'
 import { PageLoader } from '../../components/ui/Spinner'
 import { useAuth } from '../../contexts/AuthContext'
 import { formatRelativeTime } from '../../lib/utils'
@@ -20,45 +19,26 @@ const officialOrder = (t: TierListWithAuthor) => {
   return (m.isArchived ? 2 : 0) + (m.server === 'cn' ? 1 : 0)
 }
 
-const DEMO_TIERS: TierListWithAuthor[] = [
-  {
-    id: '1', author_id: 'a1', title: 'เทียร์ลิสต์อย่างเป็นทางการ v3.0', description: 'จัดอันดับตัวละครสำหรับเนื้อหาทั้งหมดในเกม', is_official: true, is_public: true, patch_version: '3.0', tiers: [
-      { label: 'S', color: '#FFD700', character_ids: [] },
-      { label: 'A', color: '#C084FC', character_ids: [] },
-    ], upvotes: 142, created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), updated_at: new Date().toISOString(),
-    author: { id: 'a1', username: 'AdminPTN', display_name: null, avatar_url: null, role: 'admin' as const },
-  },
-  {
-    id: '2', author_id: 'u1', title: 'เทียร์ลิสต์สำหรับ PvE ด่านยาก', description: 'จัดอันดับเฉพาะด่านยากระดับ Crimson Abyss', is_official: false, is_public: true, patch_version: '2.9', tiers: [
-      { label: 'S', color: '#FFD700', character_ids: [] as string[] },
-      { label: 'A', color: '#C084FC', character_ids: [] as string[] },
-    ], upvotes: 38, created_at: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(), updated_at: new Date().toISOString(),
-    author: { id: 'u1', username: 'Sinnercraft', display_name: null, avatar_url: null, role: 'user' as const },
-  },
-]
-
 export function TierListsPage() {
-  const { user } = useAuth()
-  const [officialLists, setOfficialLists] = useState<TierListWithAuthor[]>([])
-  const [communityLists, setCommunityLists] = useState<TierListWithAuthor[]>([])
+  const { isAdmin } = useAuth()
+  const [lists, setLists] = useState<TierListWithAuthor[]>([])
+  const [loadFailed, setLoadFailed] = useState(false)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchLists = async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('tier_lists')
         .select('*, author:profiles(id, username, avatar_url, role)')
         .eq('is_public', true)
-        .order('upvotes', { ascending: false })
+        .eq('is_official', true)
+        .order('updated_at', { ascending: false })
 
-      if (data && data.length > 0) {
-        setOfficialLists((data.filter((t: TierListWithAuthor) => t.is_official) as TierListWithAuthor[])
-          .sort((a, b) => officialOrder(a) - officialOrder(b)))
-        setCommunityLists(data.filter((t: TierListWithAuthor) => !t.is_official) as TierListWithAuthor[])
-      } else {
-        setOfficialLists(DEMO_TIERS.filter(t => t.is_official))
-        setCommunityLists(DEMO_TIERS.filter(t => !t.is_official))
+      if (error) {
+        console.error('โหลดเทียร์ลิสต์ไม่สำเร็จ', error)
+        setLoadFailed(true)
       }
+      setLists(((data ?? []) as TierListWithAuthor[]).sort((a, b) => officialOrder(a) - officialOrder(b)))
       setLoading(false)
     }
     fetchLists()
@@ -74,9 +54,9 @@ export function TierListsPage() {
             <BarChart3 size={28} className="text-ptn-gold" />
             เทียร์ลิสต์
           </h1>
-          <p className="text-ptn-muted mt-1">จัดอันดับตัวละครโดยแอดมินและชุมชน</p>
+          <p className="text-ptn-muted mt-1">จัดอันดับตัวละครโดยทีมงาน</p>
         </div>
-        {user && (
+        {isAdmin && (
           <Link to="/tier-lists/create">
             <Button variant="cyan" size="sm">
               <Plus size={14} /> สร้างเทียร์ลิสต์
@@ -85,55 +65,23 @@ export function TierListsPage() {
         )}
       </div>
 
-      <Tabs
-        tabs={[
-          { id: 'official', label: 'อย่างเป็นทางการ', icon: <Crown size={14} className="text-ptn-gold" /> },
-          { id: 'community', label: 'ชุมชน', icon: <ThumbsUp size={14} /> },
-        ]}
-        defaultTab="official"
-      >
-        {(activeTab) => (
-          <div className="space-y-4">
-            {activeTab === 'official' && (
-              <>
-                {officialLists.length === 0 && (
-                  <Card className="p-8 text-center text-ptn-muted">
-                    <Crown size={40} className="mx-auto mb-3 opacity-30" />
-                    <p>ยังไม่มีเทียร์ลิสต์อย่างเป็นทางการ</p>
-                  </Card>
-                )}
-                {officialLists.map((tier, i) => {
-                  const archivedStart = metaOf(tier).isArchived && (i === 0 || !metaOf(officialLists[i - 1]).isArchived)
-                  return (
-                    <div key={tier.id} className="space-y-4">
-                      {archivedStart && <h2 className="pt-2 text-sm font-semibold text-ptn-muted">แพทช์ก่อนหน้า</h2>}
-                      <TierListCard tierList={tier} />
-                    </div>
-                  )
-                })}
-              </>
-            )}
-            {activeTab === 'community' && (
-              <>
-                {communityLists.length === 0 && (
-                  <Card className="p-8 text-center text-ptn-muted">
-                    <BarChart3 size={40} className="mx-auto mb-3 opacity-30" />
-                    <p>ยังไม่มีเทียร์ลิสต์จากชุมชน</p>
-                    {user && (
-                      <Link to="/tier-lists/create">
-                        <Button variant="cyan" size="sm" className="mt-3">
-                          <Plus size={14} /> สร้างเทียร์ลิสต์แรก
-                        </Button>
-                      </Link>
-                    )}
-                  </Card>
-                )}
-                {communityLists.map(tier => <TierListCard key={tier.id} tierList={tier} />)}
-              </>
-            )}
-          </div>
+      <div className="space-y-4">
+        {lists.length === 0 && (
+          <Card className="p-8 text-center text-ptn-muted">
+            <Crown size={40} className="mx-auto mb-3 opacity-30" />
+            <p>{loadFailed ? 'โหลดเทียร์ลิสต์ไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง' : 'ยังไม่มีเทียร์ลิสต์'}</p>
+          </Card>
         )}
-      </Tabs>
+        {lists.map((tier, i) => {
+          const archivedStart = metaOf(tier).isArchived && (i === 0 || !metaOf(lists[i - 1]).isArchived)
+          return (
+            <div key={tier.id} className="space-y-4">
+              {archivedStart && <h2 className="pt-2 text-sm font-semibold text-ptn-muted">แพทช์ก่อนหน้า</h2>}
+              <TierListCard tierList={tier} />
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }
@@ -199,10 +147,6 @@ function TierListCard({ tierList }: { tierList: TierListWithAuthor }) {
             </div>
           </div>
 
-          <div className="shrink-0 flex flex-col items-center gap-1">
-            <ThumbsUp size={16} className="text-ptn-muted" />
-            <span className="font-heading font-bold text-ptn-text">{tierList.upvotes}</span>
-          </div>
         </div>
       </Card>
     </Link>
