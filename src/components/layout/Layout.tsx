@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import { useScrollMemory } from '../../hooks/useScrollMemory'
 import { Icon } from '../shell/Icon'
 import { BottomTabs } from './BottomTabs'
 import { Footer } from './Footer'
@@ -46,6 +47,7 @@ function ScrollToTop() {
 export function Layout() {
   const main = useRef<HTMLElement>(null)
   useNavAway()
+  useScrollMemory()
   return (
     <div className="sh site">
       <button type="button" className="sh-skip" onClick={() => main.current?.focus()}>ข้ามไปเนื้อหา</button>

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Save, Search, X } from 'lucide-react'
+import { loadStaffTeams } from './teamData'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../components/ui/Toast'
@@ -101,6 +102,7 @@ export function TeamEditorPage() {
 
     if (res.error || !res.data) { toast(describeWriteError(res.error, 'บันทึกทีมไม่สำเร็จ'), 'error'); return }
     toast(id ? 'อัปเดตทีมแล้ว' : 'บันทึกทีมแล้ว', 'success')
+    loadStaffTeams.clear()
     navigate(`/teams/${res.data.id}`)
   }
 

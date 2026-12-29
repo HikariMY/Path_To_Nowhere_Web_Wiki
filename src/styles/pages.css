@@ -149,9 +149,9 @@
 .pd .ci { width: 52px; height: 52px; background: var(--raise); }
 .pd .use { text-align: right; }
 .pd .use .num { font-size: 20px; display: block; }
-.pd .cbp .cbd { display: none; }
-.pd .cbp.one .cbd { display: block; padding-top: 16px; }
-.pd .cbp.one .lead, .pd .cbp.one .cbbar, .pd .cbp.one .cbleft { display: none; }
+.pd.cbp .cbd { display: none; }
+.pd.cbp.one .cbd { display: block; padding-top: 16px; }
+.pd.cbp.one .lead, .pd.cbp.one .cbbar, .pd.cbp.one .cbleft { display: none; }
 .pd .cbtop { display: grid; gap: 20px; }
 .pd .cbart { aspect-ratio: 4/5; background: linear-gradient(160deg,var(--field),var(--field-deep)); max-height: 420px; }
 .pd .cbart img { width: 100%; height: 100%; object-fit: cover; }
@@ -167,12 +167,12 @@
 .pd .faces .face { width: 60px; height: 60px; }
 .pd .faces a:hover { color: var(--accent); }
 @media (min-width: 1000px) {
-  .pd .cbp.one .lead { display: flex; }
-  .pd .cbp.one .cbbar { display: block; }
-  .pd .cbp.one .cbleft { display: block; }
+  .pd.cbp.one .lead { display: flex; }
+  .pd.cbp.one .cbbar { display: block; }
+  .pd.cbp.one .cbleft { display: block; }
   .pd .back { display: none; }
   .pd .cbg { display: grid; grid-template-columns: minmax(0,5fr) minmax(0,7fr); gap: 48px; align-items: start; }
-  .pd .cbp .cbd, .pd .cbp.one .cbd { display: block; position: sticky; top: 256px; max-height: calc(100vh - 272px); overflow: auto; padding: 16px 8px 24px 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .pd.cbp .cbd, .pd.cbp.one .cbd { display: block; position: sticky; top: 256px; max-height: calc(100vh - 272px); overflow: auto; padding: 16px 8px 24px 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   .pd .cbtop { grid-template-columns: 230px minmax(0,1fr); gap: 28px; align-items: start; }
   .pd .cbl a[aria-current] { background: var(--panel); }
   .pd .cbl a[aria-current] strong { color: var(--accent); }
@@ -221,7 +221,8 @@
 .pd .find.sm { max-width: 520px; }
 .pd .find.sm input { height: 48px; font-size: 16px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); padding-left: 46px; }
 .pd .find.sm input::placeholder { color: var(--soft); opacity: 1; }
-.pd .find.sm>svg { left: 14px; top: 14px; color: var(--soft); }
+.pd .find.sm { position: relative; display: block; }
+.pd .find.sm>svg { left: 14px; top: 13px; color: var(--soft); }
 .pd .tgs li { display: grid; gap: 2px 24px; padding: 12px 0; border-top: 1px solid var(--line); align-items: center; }
 .pd .tgs .more { justify-self: start; }
 @media (min-width: 760px) {
@@ -236,7 +237,7 @@
   .pd .cbbar .wrap { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px 12px; }
   .pd .cbbar .l2 { margin: 0; padding-inline: 0; }
   .pd .cbbar .l2:last-child { grid-column: 1/-1; }
-  .pd .cbp .cbd, .pd .cbp.one .cbd { top: 206px; max-height: calc(100vh - 222px); }
+  .pd.cbp .cbd, .pd.cbp.one .cbd { top: 206px; max-height: calc(100vh - 222px); }
 }
 .pd .set, .pd .rules dd, .pd .al2 p { overflow-wrap: anywhere; }
 .pd .tw { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 20px 40px; }
@@ -534,7 +535,7 @@
 .pd .tg0[aria-pressed=true] { background: var(--tc); color: var(--bg); border-color: var(--tc); }
 .pd .tgt { color: var(--tc); }
 .pd .i.tgi { width: 16px; height: 16px; flex: none; stroke-width: 2.4; }
-.pd .tgt .tgi { margin-right: 10px; vertical-align: -2px; }
+.pd .tgt .tgi { display: inline-block; margin-right: 10px; vertical-align: -2px; }
 .pd .face.tgt .tgi { margin: 0; width: 20px; height: 20px; }
 .pd .fan { display: flex; gap: 8px; overflow-x: auto; margin-inline: calc(var(--gut)*-1); padding: 2px calc(var(--gut) + 14px) 10px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .pd .fan a { position: relative; flex: 0 0 142px; height: 264px; overflow: hidden; transform: skewX(-5deg); background: var(--raise); border: 1px solid var(--line); }
@@ -566,4 +567,27 @@
 .pd .cmn { margin-top: 18px; }
 @media (prefers-reduced-motion: reduce) {
   .pd *, .pd *::before, .pd *::after { transition: none !important; }
+}
+
+/* ส่วนที่เว็บจริงมีแต่ม็อกอัปไม่มี: ลิงก์สลับเทียร์ลิสต์ เครื่องหมาย หมายเหตุ ภาพจากในเกม หน้าทีมเดี่ยว */
+.pd .seg a { min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; color: var(--soft); font-weight: 500; }
+.pd .seg a:hover { background: var(--raise); color: var(--ink); }
+.pd .seg a[aria-current] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.pd .tcs button.card { text-align: left; }
+.pd .mks { position: absolute; z-index: 2; top: 6px; right: 6px; display: flex; gap: 2px; }
+.pd .tnote { padding-bottom: 8px; }
+.pd .tcol { padding: 4px 0 6px; font-size: 14px; }
+.pd .tsrc { display: grid; gap: 14px; padding-block: 24px; }
+.cf-dialog .plc { display: grid; gap: 14px; padding-top: 12px; justify-items: start; white-space: pre-line; }
+.cf-dialog .mkl { display: flex; gap: 10px; align-items: baseline; }
+.pd .shots { display: grid; gap: 14px; }
+.pd .shots img { width: 100%; }
+.pd .tlk { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 44px; }
+.pd .tlk:hover { color: var(--accent); }
+.pd .tmh { display: grid; gap: 8px; justify-items: start; padding-block: 16px 20px; }
+.pd .sum2 { display: grid; gap: 12px; }
+.pd .sum2 .cls1 { display: inline-flex; align-items: center; gap: 6px; }
+.pd .sum2 .cls1 img { width: 20px; height: 20px; object-fit: contain; }
+@media (min-width: 700px) {
+  .pd .shots { grid-template-columns: 1fr 1fr; }
 }

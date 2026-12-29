@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowDown, ArrowUp, Palette, Plus, Save, Trash2, X } from 'lucide-react'
+import { loadTierLists } from './tierData'
 import { supabase } from '../../lib/supabase'
 import type { TierListMeta, TierRow } from '../../types'
 import { Input } from '../../components/ui/Input'
@@ -147,6 +148,7 @@ export function TierListCreatePage() {
     } else {
       const res = await supabase.from('tier_lists').insert(payload as never).select('id').single()
       error = res.error
+      loadTierLists.clear()
       if (!error && res.data) navigate(`/tier-lists/${(res.data as { id: string }).id}`)
     }
 
@@ -157,6 +159,7 @@ export function TierListCreatePage() {
       toast(missingColumn ? 'ฟีเจอร์คอลัมน์/เครื่องหมายยังไม่เปิดใช้ — ลองเอาออกแล้วบันทึกใหม่ หรือแจ้งทีมงาน' : describeWriteError(error, 'บันทึกไม่สำเร็จ'), 'error')
     } else {
       toast('บันทึกสำเร็จ!', 'success')
+      loadTierLists.clear()
       if (isEdit) navigate(`/tier-lists/${id}`)
     }
   }

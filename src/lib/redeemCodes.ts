@@ -33,31 +33,3 @@ export function isCodeVisible(c: CodeVisibility, now: Date = new Date()): boolea
 export function visibleCodes<T extends CodeVisibility>(codes: readonly T[], now: Date = new Date()): T[] {
   return codes.filter(c => isCodeVisible(c, now))
 }
-
-interface EventTiming {
-  start_date: string | null
-  end_date: string | null
-}
-
-/** อีเวนต์ที่เริ่มแล้วและหมดเร็วที่สุด — อีเวนต์ถาวร (ไม่มีวันจบ) ไม่นับ */
-export function pickEndingEvent<T extends EventTiming>(events: readonly T[], now: Date = new Date()): T | null {
-  const running = events.filter(e =>
-    e.end_date && new Date(e.end_date) > now && (!e.start_date || new Date(e.start_date) <= now))
-  if (running.length === 0) return null
-  return running.reduce((a, b) => (new Date(b.end_date!) < new Date(a.end_date!) ? b : a))
-}
-
-const MINUTE = 60_000
-const HOUR = 60 * MINUTE
-const DAY = 24 * HOUR
-
-/** เวลาที่เหลือแบบสั้น: "3 วัน 5 ชม." · "2 ชม. 30 นาที" · "45 นาที" */
-export function formatRemaining(ms: number): string {
-  const left = Math.max(0, ms)
-  const days = Math.floor(left / DAY)
-  const hours = Math.floor((left % DAY) / HOUR)
-  const minutes = Math.floor((left % HOUR) / MINUTE)
-  if (days > 0) return `${days} วัน ${hours} ชม.`
-  if (hours > 0) return `${hours} ชม. ${minutes} นาที`
-  return `${minutes} นาที`
-}
