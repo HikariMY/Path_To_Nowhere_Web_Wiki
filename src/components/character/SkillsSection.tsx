@@ -90,7 +90,7 @@ export function SkillsSection({ skills, overview }: {
           {notes.map((o, i) => (
             <details key={i} className="cf-fold">
               <summary>{o.title}<ChevronDown size={20} aria-hidden="true" /></summary>
-              <p className="cf-text"><RichText text={o.content} from={placeKey(overviewPlace(o.title))} /></p>
+              <p className="cf-text"><RichText text={o.content} from={placeKey(overviewPlace(o))} /></p>
             </details>
           ))}
         </div>
