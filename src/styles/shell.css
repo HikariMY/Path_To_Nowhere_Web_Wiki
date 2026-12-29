@@ -1,0 +1,104 @@
+/* ============================================================
+   โครงเว็บ (.sh): เมนูบน แถบเมนูล่าง ท้ายเว็บ และหน้าต่างค้นหา
+   จอเล็กกว่า 1080px ใช้แถบเมนูล่าง 4 ปุ่ม จอใหญ่กว่านั้นใช้เมนูเต็มด้านบน
+   ============================================================ */
+.sh { font: 16px/1.65 var(--body); }
+.sh svg.i { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sh :focus-visible, .skin :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sh-wrap { max-width: 1240px; margin-inline: auto; padding-inline: var(--gut); }
+
+/* พื้นที่หน้าเว็บ: เว้นท้ายให้แถบเมนูล่าง */
+.site { display: flex; flex-direction: column; min-height: 100vh; padding-bottom: calc(61px + env(safe-area-inset-bottom)); background: var(--bg); }
+.site-main { flex: 1; min-width: 0; overflow-x: clip; }
+.site-main:focus { outline: none; }
+.sh-skip { position: fixed; z-index: 60; top: -60px; left: 8px; padding: 12px 18px; font: 600 16px var(--body); color: var(--bg); background: var(--ink); }
+.sh-skip:focus { top: 8px; }
+
+.sh-top { position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line); transition: translate .22s cubic-bezier(.2, .8, .2, 1); }
+.sh-top .sh-wrap { display: flex; align-items: center; gap: 12px; height: var(--top-h); }
+.sh-brand { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 700 18px var(--digit); white-space: nowrap; }
+.sh-brand img { width: auto; height: 36px; }
+.sh-nav { display: none; }
+.sh-find { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 44px; min-height: 44px; margin-left: auto; }
+.sh-find span { display: none; }
+.sh-find:hover { color: var(--accent); }
+.sh-top .skin { display: none; }
+
+/* สลับธีม */
+.skin { display: flex; font-family: var(--body); border: 1px solid var(--line); }
+.skin button { min-height: 44px; padding: 0 14px; font-size: 14px; color: var(--soft); }
+.skin button:hover { color: var(--ink); background: var(--raise); }
+.skin button[aria-pressed='true'] { font-weight: 600; color: var(--ink); background: var(--raise); }
+
+/* เมนูบัญชีของแอดมิน */
+.sh-user { position: relative; }
+.sh-user > button { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+.sh-user > button:hover { background: var(--raise); }
+.sh-user-menu { position: absolute; z-index: 1; top: calc(100% + 6px); right: 0; width: 210px; background: var(--panel); border: 1px solid var(--line); }
+.sh-user-menu p { padding: 12px 14px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.sh-user-menu a, .sh-user-menu button { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 14px; text-align: left; color: var(--soft); }
+.sh-user-menu a:hover, .sh-user-menu button:hover { color: var(--ink); background: var(--raise); }
+
+.sh-tabs { position: fixed; z-index: 30; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom); background: var(--panel); border-top: 1px solid var(--line); }
+.sh-tabs a { display: grid; justify-items: center; gap: 2px; min-height: 60px; padding: 9px 4px; font-size: 13px; color: var(--soft); }
+.sh-tabs a[aria-current] { font-weight: 600; color: var(--accent); }
+.sh-tabs a:focus-visible { outline-offset: -4px; }
+
+.sh-foot { padding-block: 28px; font-size: 14px; color: var(--soft); border-top: 1px solid var(--line); }
+.sh-foot nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.sh-foot a { display: inline-flex; align-items: center; min-height: 44px; }
+.sh-foot a:hover { color: var(--ink); }
+
+.sh-up { position: fixed; z-index: 28; right: 14px; bottom: calc(75px + env(safe-area-inset-bottom)); display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink); background: var(--raise); border: 1px solid var(--line); }
+.sh-up:hover { color: var(--on-field); background: var(--field); }
+/* ถาดเทียบตัวละครเปิดอยู่: ขยับปุ่มขึ้นไม่ให้ทับกัน */
+html:has(.tray:not([hidden])) .sh-up { bottom: calc(137px + env(safe-area-inset-bottom)); }
+
+@media (max-width: 899px) { .nav-away .sh-top { translate: 0 -100%; } }
+@media (min-width: 900px) {
+  .sh-top .skin { display: flex; }
+  .sh-top .skin button { padding-inline: 11px; }
+}
+@media (min-width: 1080px) {
+  .site { padding-bottom: 0; }
+  .sh-tabs { display: none; }
+  .sh-nav { display: flex; margin-left: 12px; }
+  .sh-nav a { padding: 10px 13px; font-weight: 500; white-space: nowrap; color: var(--soft); transition: color var(--fast); }
+  .sh-nav a:hover { color: var(--ink); }
+  .sh-nav a[aria-current] { color: var(--on-field); background: var(--field); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+  .sh-nav a:focus-visible { outline-offset: -4px; }
+  .sh-up { bottom: 20px; }
+  html:has(.tray:not([hidden])) .sh-up { bottom: 82px; }
+}
+@media (min-width: 1280px) {
+  .sh-find { padding: 0 16px; color: var(--soft); border: 1px solid var(--line); }
+  .sh-find span { display: inline; font-size: 15px; }
+  .sh-find:hover { color: var(--ink); background: var(--raise); }
+}
+@media (max-height: 500px) { .sh-top { position: static; } }
+
+/* ---------- ค้นหาทั้งเว็บ: เต็มจอบนมือถือ เป็นหน้าต่างบนจอใหญ่ ---------- */
+.sh-sd { position: fixed; z-index: 50; inset: 0; background: rgb(0 0 0 / .72); }
+.sh-sd-in { display: flex; flex-direction: column; height: 100dvh; background: var(--panel); }
+.sh-sd-top { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.sh-sd-top label { position: relative; flex: 1; }
+.sh-sd-top label svg { position: absolute; top: 14px; left: 14px; color: var(--soft); }
+.sh-sd-top input { width: 100%; height: 48px; padding: 0 12px 0 46px; font: 16px var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); }
+.sh-sd-top input::placeholder { color: var(--soft); opacity: 1; }
+.sh-sd-top button { min-height: 48px; padding: 0 16px; font-weight: 600; }
+.sh-sd-top button:hover { color: var(--accent); }
+.sh-sd-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 16px; }
+.sh-sd-list h3 { padding: 16px 16px 6px; font-size: 14px; font-weight: 500; color: var(--soft); }
+.sh-sd-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 16px; cursor: pointer; }
+.sh-sd-row[aria-selected='true'] { background: var(--raise); }
+.sh-sd-row > span:nth-child(2) { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.sh-sd-row small { font-size: 14px; color: var(--soft); }
+.sh-sd-pic { display: grid; flex: none; place-items: center; width: 42px; height: 42px; overflow: hidden; color: var(--soft); background: var(--raise); }
+.sh-sd-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.sh-sd-pic[data-fit='contain'] img { width: 28px; height: 28px; object-fit: contain; mix-blend-mode: screen; }
+.sh-sd-none { padding: 40px 16px; text-align: center; color: var(--soft); }
+@media (min-width: 760px) {
+  .sh-sd { padding: 9vh 24px 0; }
+  .sh-sd-in { width: min(680px, 100%); height: auto; max-height: 78vh; margin-inline: auto; border: 1px solid var(--line); }
+}
+@media (prefers-reduced-motion: reduce) { .sh-top, .sh-nav a { transition: none; } }

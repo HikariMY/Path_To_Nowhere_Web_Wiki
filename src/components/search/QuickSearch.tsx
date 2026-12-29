@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Search } from 'lucide-react'
+import { Icon } from '../shell/Icon'
 import { SearchPalette } from './SearchPalette'
 import { QUICK_SEARCH_OPEN_EVENT as OPEN_EVENT } from './openQuickSearch'
 
@@ -16,7 +16,6 @@ function isLongTextField(target: EventTarget | null): boolean {
 
 /**
  * ปุ่มค้นหาในแถบเมนู + คีย์ลัด Ctrl/⌘+K หรือ "/" เปิดค้นหาด่วนได้จากทุกหน้า
- * ปุ่มโชว์เฉพาะจอ lg ขึ้นไป — จอเล็กกว่านั้นแถบเมนูเต็มแล้ว (มือถือเปิดจากเมนู ☰ แทน)
  */
 export function QuickSearch() {
   const [open, setOpen] = useState(false)
@@ -47,12 +46,12 @@ export function QuickSearch() {
         type="button"
         onClick={() => setOpen(true)}
         title="ค้นหา (Ctrl+K)"
-        aria-label="ค้นหา"
+        aria-label="ค้นทั้งเว็บ"
         aria-haspopup="dialog"
-        className="hidden items-center gap-2 rounded p-2 text-ptn-muted transition-colors hover:bg-ptn-elevated hover:text-ptn-text lg:flex"
+        className="sh-find"
       >
-        <Search size={16} />
-        <kbd className="hidden rounded border border-ptn-border px-1.5 py-0.5 font-mono text-[10px] xl:block">Ctrl K</kbd>
+        <Icon name="search" />
+        <span>ค้นทั้งเว็บ</span>
       </button>
       {open && <SearchPalette onClose={() => setOpen(false)} />}
     </>

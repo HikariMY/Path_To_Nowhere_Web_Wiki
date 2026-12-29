@@ -29,7 +29,7 @@ export function AdminLayout() {
   return (
     <div className="flex min-h-screen bg-ptn-bg">
       {/* Sidebar */}
-      <aside className="hidden md:flex flex-col w-56 border-r border-ptn-border bg-ptn-surface shrink-0">
+      <aside className="admin-side hidden md:flex flex-col w-56 border-r border-ptn-border bg-ptn-surface shrink-0">
         <div className="flex items-center gap-2 p-4 border-b border-ptn-border">
           <img src="/web-logo.png" alt="Project Duck" className="h-6 w-auto object-contain" />
           <span className="font-heading font-bold text-ptn-text text-sm">Admin Panel</span>
