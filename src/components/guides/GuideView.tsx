@@ -197,10 +197,10 @@ export function GuideView({
           <p className="font-heading text-lg font-bold leading-tight text-ptn-text">{guide.title}</p>
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ptn-muted">
             {author && (
-              <Link to={`/profile/${author.username}`} className="flex items-center gap-1.5 hover:text-ptn-text">
+              <span className="flex items-center gap-1.5">
                 <Avatar src={author.avatar_url} username={author.username} size="sm" />
                 {author.display_name || author.username}
-              </Link>
+              </span>
             )}
             <span>·</span>
             <span>อัปเดต {formatRelativeTime(guide.updated_at)}</span>

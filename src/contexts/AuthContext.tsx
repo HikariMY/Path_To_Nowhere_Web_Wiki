@@ -1,8 +1,11 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { authCallbackUrl, type SocialProvider } from '../lib/authRedirect'
 import type { Profile } from '../types'
+
+/** เข้าใช้ไม่ได้เพราะอะไร: ไม่ใช่แอดมิน หรือโหลดโปรไฟล์ไม่สำเร็จ */
+export type AccessIssue = 'not-admin' | 'profile-failed'
 
 interface AuthContextValue {
   session: Session | null
@@ -11,8 +14,8 @@ interface AuthContextValue {
   isAdmin: boolean
   isModerator: boolean
   loading: boolean
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>
-  signUp: (email: string, password: string, username: string) => Promise<{ error: Error | null }>
+  accessIssue: AccessIssue | null
+  signIn: (email: string, password: string) => Promise<{ error: Error | null; issue?: AccessIssue }>
   /** ล็อกอินผ่าน Discord/Google — พาไปหน้าแพลตฟอร์ม แล้วกลับมาที่ /auth/callback?next=... */
   signInWithProvider: (provider: SocialProvider, next?: string) => Promise<{ error: Error | null }>
   signOut: () => Promise<void>
@@ -26,15 +29,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
+  const [accessIssue, setAccessIssue] = useState<AccessIssue | null>(null)
 
-  const fetchProfile = async (userId: string) => {
-    const { data } = await supabase
+  // บัญชีที่ล็อกอินอยู่ตอนนี้ — ผลโหลดที่มาช้าของบัญชีก่อนหน้าต้องไม่ไปทับหรือเตะ session ปัจจุบัน
+  const currentUserId = useRef<string | null>(null)
+
+  // เว็บเหลือเฉพาะบัญชีแอดมิน — บัญชีอื่น (รวม session เก่าของสมาชิก) ถูกออกจากระบบทันที
+  const fetchProfile = async (userId: string): Promise<AccessIssue | null> => {
+    const { data, error } = await supabase
       .from('profiles')
       .select('*')
       .eq('id', userId)
-      .single()
-    if (data) setProfile(data)
-    else setProfile(null)
+      .maybeSingle()
+    const isCurrent = currentUserId.current === userId
+    if (error) {
+      console.error('โหลดโปรไฟล์ไม่สำเร็จ', error)
+      if (!isCurrent) return 'profile-failed'
+      // เน็ตหลุดตอนต่ออายุ token ไม่ควรเด้งแอดมินออกจากหน้าที่กำลังแก้อยู่
+      setProfile(prev => prev?.id === userId ? prev : null)
+      setAccessIssue('profile-failed')
+      return 'profile-failed'
+    }
+    if (data?.role !== 'admin') {
+      if (!isCurrent) return 'not-admin'
+      setProfile(null)
+      setAccessIssue('not-admin')
+      const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' })
+      if (signOutError) console.error('ออกจากระบบไม่สำเร็จ', signOutError)
+      return 'not-admin'
+    }
+    if (!isCurrent) return null
+    setProfile(data)
+    setAccessIssue(null)
+    return null
   }
 
   const refreshProfile = async () => {
@@ -43,6 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
+      currentUserId.current = session?.user.id ?? null
       setSession(session)
       setUser(session?.user ?? null)
       if (session?.user) {
@@ -53,6 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      currentUserId.current = session?.user.id ?? null
       setSession(session)
       setUser(session?.user ?? null)
       if (session?.user) {
@@ -66,17 +95,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    return { error: error as Error | null }
-  }
-
-  const signUp = async (email: string, password: string, username: string) => {
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { username } },
-    })
-    return { error: error as Error | null }
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) return { error: error as Error }
+    const issue = await fetchProfile(data.user.id)
+    return issue ? { error: new Error(issue), issue } : { error: null }
   }
 
   const signInWithProvider = async (provider: SocialProvider, next?: string) => {
@@ -98,7 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider value={{
       session, user, profile, isAdmin, isModerator,
-      loading, signIn, signUp, signInWithProvider, signOut, refreshProfile,
+      loading, accessIssue, signIn, signInWithProvider, signOut, refreshProfile,
     }}>
       {children}
     </AuthContext.Provider>

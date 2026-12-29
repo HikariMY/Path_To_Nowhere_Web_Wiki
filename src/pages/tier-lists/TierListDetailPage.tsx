@@ -153,9 +153,7 @@ export function TierListDetailPage() {
             <div className="flex items-center gap-4 text-xs text-ptn-muted">
               <div className="flex items-center gap-1.5">
                 <Avatar src={tierList.author.avatar_url} username={tierList.author.username} size="sm" />
-                <Link to={`/profile/${tierList.author.username}`} className="hover:text-ptn-text transition-colors">
-                  {tierList.author.username}
-                </Link>
+                <span>{tierList.author.username}</span>
               </div>
               <div className="flex items-center gap-1">
                 <Clock size={11} />

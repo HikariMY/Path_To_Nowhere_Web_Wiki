@@ -1,6 +1,7 @@
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { PageLoader } from '../ui/Spinner'
+import { Button } from '../ui/Button'
 import type { ReactNode } from 'react'
 
 interface ProtectedRouteProps {
@@ -9,7 +10,7 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) {
-  const { user, profile, loading } = useAuth()
+  const { user, profile, loading, accessIssue } = useAuth()
   const location = useLocation()
 
   if (loading) return <PageLoader />
@@ -17,6 +18,19 @@ export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) 
   if (!user) {
     return <Navigate to="/login" state={{ from: location }} replace />
   }
+
+  if (!profile && accessIssue === 'profile-failed') {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[400px] text-center px-4">
+        <h1 className="text-xl font-heading font-semibold text-ptn-text mb-2">โหลดข้อมูลบัญชีไม่สำเร็จ</h1>
+        <p className="text-ptn-muted mb-4">อินเทอร์เน็ตอาจสะดุด ลองใหม่อีกครั้ง</p>
+        <Button size="sm" variant="outline" onClick={() => window.location.reload()}>ลองใหม่</Button>
+      </div>
+    )
+  }
+
+  // เพิ่งล็อกอิน โปรไฟล์ยังโหลดไม่เสร็จ — รอก่อน อย่าเพิ่งขึ้น 403
+  if (!profile && !accessIssue) return <PageLoader />
 
   if (requiredRole === 'admin' && profile?.role !== 'admin') {
     return (

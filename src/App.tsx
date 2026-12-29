@@ -9,7 +9,6 @@ import { AdminLayout } from './components/layout/AdminLayout'
 // Pages
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/auth/LoginPage'
-import { RegisterPage } from './pages/auth/RegisterPage'
 import { AuthCallbackPage } from './pages/auth/AuthCallbackPage'
 import { PrivacyPage } from './pages/PrivacyPage'
 import { CreditsPage } from './pages/CreditsPage'
@@ -22,7 +21,6 @@ import { TeamsPage } from './pages/teams/TeamsPage'
 import { TeamDetailPage } from './pages/teams/TeamDetailPage'
 import { TeamEditorPage } from './pages/teams/TeamEditorPage'
 import { ForumPostGate } from './pages/forum/ForumPostGate'
-import { ProfilePage } from './pages/profile/ProfilePage'
 import { SettingsPage } from './pages/profile/SettingsPage'
 import { GameInfoPage } from './pages/GameInfoPage'
 import { ModesPage } from './pages/modes/ModesPage'
@@ -58,7 +56,6 @@ export default function App() {
             <Route element={<Layout />}>
               <Route index element={<HomePage />} />
               <Route path="login" element={<LoginPage />} />
-              <Route path="register" element={<RegisterPage />} />
               <Route path="auth/callback" element={<AuthCallbackPage />} />
               <Route path="privacy" element={<PrivacyPage />} />
               <Route path="credits" element={<CreditsPage />} />
@@ -91,21 +88,22 @@ export default function App() {
               {/* Team Builder */}
               <Route path="teams" element={<TeamsPage />} />
               <Route path="teams/new" element={
-                <ProtectedRoute><TeamEditorPage /></ProtectedRoute>
+                <ProtectedRoute requiredRole="admin"><TeamEditorPage /></ProtectedRoute>
               } />
               <Route path="teams/:id" element={<TeamDetailPage />} />
               <Route path="teams/:id/edit" element={
-                <ProtectedRoute><TeamEditorPage /></ProtectedRoute>
+                <ProtectedRoute requiredRole="admin"><TeamEditorPage /></ProtectedRoute>
               } />
 
               {/* ฟอรัมปิดแล้ว — ลิงก์เก่าพากลับหน้าแรก เหลือหน้ากระทู้ให้แอดมินเปิดจากหลังบ้าน */}
               <Route path="forum/:categorySlug/:postId" element={<ForumPostGate />} />
               <Route path="forum/*" element={<Navigate to="/" replace />} />
 
-              {/* Profile */}
-              <Route path="profile/:username" element={<ProfilePage />} />
+              {/* ปิดระบบสมาชิกแล้ว — เหลือบัญชีแอดมิน ลิงก์เก่าพากลับหน้าแรก */}
+              <Route path="register" element={<Navigate to="/" replace />} />
+              <Route path="profile/*" element={<Navigate to="/" replace />} />
               <Route path="settings" element={
-                <ProtectedRoute><SettingsPage /></ProtectedRoute>
+                <ProtectedRoute requiredRole="admin"><SettingsPage /></ProtectedRoute>
               } />
 
               {/* 404 fallback */}

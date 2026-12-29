@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { Menu, X, Shield, LogOut, User, Settings, ChevronDown, Palette, Search } from 'lucide-react'
+import { Menu, X, Shield, LogOut, Settings, ChevronDown, Palette, Search } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useTheme } from '../../contexts/ThemeContext'
 import { Avatar } from '../ui/Avatar'
@@ -78,13 +78,6 @@ export function Navbar() {
                       </div>
                       <div className="p-1">
                         <Link
-                          to={`/profile/${profile.username}`}
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-2 w-full px-3 py-2 text-sm text-ptn-muted hover:text-ptn-text hover:bg-ptn-elevated rounded transition-colors"
-                        >
-                          <User size={14} /> โปรไฟล์
-                        </Link>
-                        <Link
                           to="/settings"
                           onClick={() => setUserMenuOpen(false)}
                           className="flex items-center gap-2 w-full px-3 py-2 text-sm text-ptn-muted hover:text-ptn-text hover:bg-ptn-elevated rounded transition-colors"
@@ -116,16 +109,7 @@ export function Navbar() {
               <Button variant="ghost" size="sm" onClick={handleSignOut} title={user.email ?? undefined}>
                 <LogOut size={14} /> ออกจากระบบ
               </Button>
-            ) : (
-              <div className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>
-                  เข้าสู่ระบบ
-                </Button>
-                <Button size="sm" onClick={() => navigate('/register')} className="btn-slash hidden sm:flex">
-                  สมัครสมาชิก
-                </Button>
-              </div>
-            )}
+            ) : null}
 
             <QuickSearch />
 
@@ -180,16 +164,6 @@ export function Navbar() {
                 {link.label}
               </NavLink>
             ))}
-            {!user && (
-              <div className="flex gap-2 mt-2 pt-2 border-t border-ptn-border">
-                <Button variant="ghost" size="sm" className="flex-1" onClick={() => { navigate('/login'); setMobileOpen(false) }}>
-                  เข้าสู่ระบบ
-                </Button>
-                <Button size="sm" className="btn-slash flex-1" onClick={() => { navigate('/register'); setMobileOpen(false) }}>
-                  สมัครสมาชิก
-                </Button>
-              </div>
-            )}
           </nav>
         </div>
       )}

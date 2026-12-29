@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { Mail, Lock, Shield } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { Input } from '../../components/ui/Input'
@@ -14,7 +14,7 @@ export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const fromLocation = (location.state as { from?: { pathname: string; search?: string } } | null)?.from
-  const from = fromLocation ? fromLocation.pathname + (fromLocation.search ?? '') : '/'
+  const from = fromLocation ? fromLocation.pathname + (fromLocation.search ?? '') : '/admin'
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -29,11 +29,16 @@ export function LoginPage() {
     if (Object.keys(errs).length) { setErrors(errs); return }
 
     setLoading(true)
-    const { error } = await signIn(email, password)
+    const { error, issue } = await signIn(email, password)
     setLoading(false)
 
     if (error) {
-      toast('อีเมลหรือรหัสผ่านไม่ถูกต้อง', 'error')
+      toast(
+        issue === 'not-admin' ? 'บัญชีนี้ไม่ใช่แอดมิน'
+          : issue === 'profile-failed' ? 'โหลดข้อมูลบัญชีไม่สำเร็จ ลองใหม่อีกครั้ง'
+          : 'อีเมลหรือรหัสผ่านไม่ถูกต้อง',
+        'error',
+      )
     } else {
       toast('เข้าสู่ระบบสำเร็จ!', 'success')
       navigate(safeNextPath(from), { replace: true })
@@ -49,8 +54,8 @@ export function LoginPage() {
               <Shield size={28} className="text-white" />
             </div>
           </div>
-          <h1 className="font-heading text-2xl font-bold text-ptn-text">เข้าสู่ระบบ</h1>
-          <p className="mt-1 text-sm text-ptn-muted">ยินดีต้อนรับกลับมา, ผู้บัญชาการ</p>
+          <h1 className="font-heading text-2xl font-bold text-ptn-text">เข้าสู่ระบบแอดมิน</h1>
+          <p className="mt-1 text-sm text-ptn-muted">สำหรับทีมงานที่ดูแลหลังบ้านเท่านั้น</p>
         </div>
 
         <div className="rounded-xl border border-ptn-border bg-ptn-surface p-6 shadow-ptn-card">
@@ -81,13 +86,6 @@ export function LoginPage() {
           </form>
           <SocialLoginButtons next={from} />
         </div>
-
-        <p className="mt-4 text-center text-sm text-ptn-muted">
-          ยังไม่มีบัญชี?{' '}
-          <Link to="/register" className="text-ptn-cyan hover:underline">
-            สมัครสมาชิก
-          </Link>
-        </p>
       </div>
     </div>
   )

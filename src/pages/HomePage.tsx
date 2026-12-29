@@ -235,12 +235,12 @@ export function HomePage() {
           <div className="max-w-3xl space-y-2 text-sm leading-relaxed text-ptn-muted">
             <p>
               Project Duck คือวิกิและฐานข้อมูลภาษาไทยสำหรับแฟนเกม Path to Nowhere
-              รวบรวมข้อมูลตัวละคร สกิล Crimebrand และอีเวนต์ในเกม พร้อมเทียร์ลิสต์และทีมจัดเอง
-              การเข้าสู่ระบบด้วยอีเมล Discord หรือ Google ใช้เพื่อเก็บตัวละครโปรด ทีม และแสดงโปรไฟล์เท่านั้น
+              รวบรวมข้อมูลตัวละคร สกิล Crimebrand และอีเวนต์ในเกม พร้อมเทียร์ลิสต์และทีมแนะนำจากทีมงาน
+              เปิดดูได้ทั้งหมดโดยไม่ต้องสมัครสมาชิก การเข้าสู่ระบบมีไว้สำหรับทีมงานเท่านั้น
             </p>
             <p lang="en">
               Project Duck is a Thai fan-made wiki and character database for Path to Nowhere.
-              Signing in is only used to keep your favourite characters, teams and profile.
+              Everything is open to read without an account. Signing in is for the site team only.
             </p>
             <p>
               <Link to="/privacy" className="text-ptn-cyan hover:underline">นโยบายความเป็นส่วนตัว (Privacy Policy)</Link>

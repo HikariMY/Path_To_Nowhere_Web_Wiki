@@ -11,7 +11,7 @@ import { callbackError, safeNextPath } from '../../lib/authRedirect'
  * supabase-js อ่าน token จาก URL เอง (detectSessionInUrl) — หน้านี้แค่รอ session แล้วพาไปหน้าเดิม
  */
 export function AuthCallbackPage() {
-  const { user, loading } = useAuth()
+  const { user, profile, loading, accessIssue } = useAuth()
   const { toast } = useToast()
   const navigate = useNavigate()
   const location = useLocation()
@@ -19,15 +19,17 @@ export function AuthCallbackPage() {
   const handled = useRef(false)
 
   const error = callbackError(location.search, location.hash)
+    ?? (accessIssue === 'not-admin' ? 'บัญชีนี้ไม่ใช่แอดมิน'
+      : accessIssue === 'profile-failed' && !profile ? 'โหลดข้อมูลบัญชีไม่สำเร็จ ลองใหม่อีกครั้ง' : null)
   const next = safeNextPath(params.get('next'))
   const isLink = params.get('mode') === 'link'
 
   useEffect(() => {
-    if (error || loading || !user || handled.current) return
+    if (error || loading || !profile || handled.current) return
     handled.current = true
     toast(isLink ? 'เชื่อมบัญชีสำเร็จ!' : 'เข้าสู่ระบบสำเร็จ!', 'success')
     navigate(next, { replace: true })
-  }, [error, loading, user, next, isLink, navigate, toast])
+  }, [error, loading, profile, next, isLink, navigate, toast])
 
   if (!error && (loading || user)) return <PageLoader />
 
