@@ -1,4 +1,4 @@
-import { COMMON_TERMS } from './commonTerms'
+import { COMMON_TERMS, TERM_ALIASES } from './commonTerms'
 import { parseReforge } from './reforge'
 import type { Character, CharacterSkill, ShackleBreak } from '../types/models'
 import { MAX_SKILL_LEVEL, describeSkill, parseInline, skillKind, splitSections, type Inline, type SkillSection } from './skillText'
@@ -49,8 +49,8 @@ const keyOf = (s: string): string => s.trim().toLowerCase()
 /** รูปอื่นของชื่อเดียวกัน: "ไทย (English)" · "A / B" · "Burn Damage" · พหูพจน์ · "Shattered Blade - Augustus" */
 function variants(term: string): string[] {
   const inside = [...term.matchAll(/\(([^)]+)\)/g)].map(m => m[1])
-  const pieces = [term, term.replace(/\s*\([^)]*\)/g, ''), ...inside, ...term.split(/\s+\/\s+/), term.split(/\s+-\s+/)[0]]
-  return [...new Set([...pieces, ...pieces.map(p => p.replace(/\s+(?:Damage|DMG)$/i, '')), ...pieces.map(p => p.replace(/s$/, ''))].map(keyOf))]
+  const pieces = [term, ...(TERM_ALIASES[term.trim()] ? [TERM_ALIASES[term.trim()]] : []), term.replace(/\s*\([^)]*\)/g, ''), ...inside, ...term.split(/\s+\/\s+/), term.split(/\s+-\s+/)[0]]
+  return [...new Set([...pieces, ...pieces.map(p => p.replace(/\s+(?:Damage|DMG)$/i, '')), ...pieces.map(p => p.replace(/s$/, '')), ...pieces.map(p => `${p}s`)].map(keyOf))]
     .filter(Boolean)
 }
 
