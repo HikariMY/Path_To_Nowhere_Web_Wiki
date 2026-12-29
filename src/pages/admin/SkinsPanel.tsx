@@ -34,8 +34,12 @@ export function SkinsPanel({ characterId, characterName }: { characterId: string
       .then(({ data, error }) => {
         if (cancelled) return
         // โหลดไม่ได้ต้องไม่ให้บันทึก ไม่งั้นรายการว่างจะทับของเดิม
-        if (error) setLoadError(error.message)
-        else setSkins(parseSkins(data.skins))
+        if (error) { setLoadError(error.message); return }
+        const parsed = parseSkins(data.skins)
+        // รายการที่อ่านไม่ผ่านจะหายถ้าบันทึกทับ จึงหยุดไว้ให้แก้ในฐานข้อมูลก่อน
+        const hidden = (Array.isArray(data.skins) ? data.skins.length : 0) - parsed.length
+        if (hidden > 0) setLoadError(`มี ${hidden} รายการที่ข้อมูลไม่ครบหรือรหัสซ้ำ ต้องแก้ในฐานข้อมูลก่อน`)
+        else setSkins(parsed)
       })
     return () => { cancelled = true }
   }, [characterId])
@@ -132,7 +136,8 @@ export function SkinsPanel({ characterId, characterName }: { characterId: string
               label="ภาพชุด"
               currentUrl={form.image_url || null}
               aspectRatio="banner"
-              onUpload={url => set({ image_url: url })}
+              // อัปโหลดที่เสร็จช้าต้องไม่ไปลงในชุดอื่นที่เปิดแทน
+              onUpload={url => setForm(prev => (prev?.id === form.id ? { ...prev, image_url: url } : prev))}
             />
             <div className="flex gap-3 pt-1">
               <Button onClick={handleSave} loading={saving}>{editing ? 'บันทึกการแก้ไข' : 'เพิ่ม'}</Button>

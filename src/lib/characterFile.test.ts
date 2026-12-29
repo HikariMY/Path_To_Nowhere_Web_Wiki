@@ -33,6 +33,10 @@ describe('sectionSearch', () => {
     expect(sectionFromParams(p(back), true)).toBe('info')
     expect(p(back).get('build')).toBe('a.b')
   })
+  it('drops the guide source everywhere except on the guides page itself', () => {
+    expect(sectionSearch(p('tab=guides&src=cn'), 'guides')).toBe('?tab=guides&src=cn')
+    expect(sectionSearch(p('tab=guides&src=cn'), 'skills')).toBe('?tab=skills')
+  })
 })
 
 describe('stats', () => {

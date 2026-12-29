@@ -121,7 +121,7 @@ export function CrimebrandSection({ character, onTerm }: { character: Character;
           )}
         </div>
       )}
-      {state && builds.length === 0 && (legacy.length > 0 ? (
+      {(state || failed) && builds.length === 0 && (legacy.length > 0 ? (
         <div className="cf-sheet">
           <h3 className="cf-sheet-head">บิลด์แนะนำ {legacy.length} แบบ</h3>
           <ul className="cf-builds">
@@ -133,7 +133,7 @@ export function CrimebrandSection({ character, onTerm }: { character: Character;
             ))}
           </ul>
         </div>
-      ) : <p className="cf-sheet cf-pad cf-soft">ยังไม่มีบิลด์แนะนำ</p>)}
+      ) : state && <p className="cf-sheet cf-pad cf-soft">ยังไม่มีบิลด์แนะนำ</p>)}
     </section>
   )
 }

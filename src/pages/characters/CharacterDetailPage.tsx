@@ -102,7 +102,7 @@ function CharacterFile({ character, roster }: { character: Character; roster: re
   const openReforgeBuild = (build: ReforgeGuideBuild) => {
     setParams({
       tab: 'reforge',
-      ...(build.nodes.length > 0 ? { build: encodeBuild(build.nodes) } : {}),
+      build: encodeBuild(build.nodes),
       ...(build.ex ? { ex: build.ex } : {}),
     })
   }
