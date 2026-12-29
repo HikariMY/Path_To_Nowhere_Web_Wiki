@@ -1,10 +1,12 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { ChevronRight, Search } from 'lucide-react'
-import { groupResults, searchItems, KIND_LABEL, type SearchItem } from '../../lib/quickSearch'
-import { cn } from '../../lib/utils'
-import { loadSearchItems, PAGE_ITEMS } from './searchData'
+import { groupResults, searchItems, KIND_LABEL, type SearchItem, type SearchKind } from '../../lib/quickSearch'
+import { Icon, type IconName } from '../shell/Icon'
+import { CLASS_ITEMS, loadSearchItems, PAGE_ITEMS } from './searchData'
+
+const KIND_ICON: Record<SearchKind, IconName> = { page: 'right', character: 'users', class: 'users', crimebrand: 'grid', mode: 'book', tag: 'filter' }
+const START_ITEMS = [...CLASS_ITEMS, ...PAGE_ITEMS]
 
 /** หน้าต่างค้นหาด่วน — ↑↓ เลือก · Enter เปิด · Esc ปิด */
 export function SearchPalette({ onClose }: { onClose: () => void }) {
@@ -34,9 +36,9 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
     }
   }, [])
 
-  // ยังไม่พิมพ์ = โชว์เมนูหลักไว้กดไปได้เลย
+  // ยังไม่พิมพ์ = โชว์คลาสกับเมนูหลักไว้กดไปได้เลย
   const results = useMemo(
-    () => (query.trim() ? searchItems([...PAGE_ITEMS, ...(items ?? [])], query) : PAGE_ITEMS),
+    () => (query.trim() ? searchItems([...START_ITEMS, ...(items ?? [])], query) : START_ITEMS),
     [query, items],
   )
   const groups = useMemo(() => groupResults(results), [results])
@@ -73,39 +75,42 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
 
   // portal ไปที่ body — ถ้าอยู่ใน header (sticky + backdrop-blur) พื้นหลังมืดจะถูกจำกัดแค่ความสูงของ header
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[10vh] backdrop-blur-sm" onMouseDown={onClose}>
+    <div className="sh sh-sd" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="ค้นหาด่วน"
-        className="w-full max-w-xl overflow-hidden rounded-lg border border-ptn-border bg-ptn-surface shadow-ptn-card"
+        aria-label="ค้นหาทั้งเว็บ"
+        className="sh-sd-in"
         onMouseDown={e => {
           e.stopPropagation()
           // คลิกที่อื่นในหน้าต่าง (ไม่ใช่ช่องค้นหา) ไม่ให้โฟกัสหลุดจากช่องค้นหา
           if (e.target !== inputRef.current) e.preventDefault()
         }}
       >
-        <label className="flex items-center gap-3 border-b border-ptn-border px-4">
-          <Search size={18} className="shrink-0 text-ptn-muted" />
-          <input
-            ref={inputRef}
-            value={query}
-            onChange={e => { setQuery(e.target.value); setActive(0) }}
-            placeholder="ค้นหาตัวละคร Crimebrand โหมด หรือหน้า…"
-            role="combobox"
-            aria-expanded="true"
-            aria-controls={listId}
-            aria-activedescendant={flat.length ? optionId(current) : undefined}
-            aria-autocomplete="list"
-            className="h-12 flex-1 bg-transparent text-sm text-ptn-text outline-none placeholder:text-ptn-disabled"
-          />
-          <kbd className="hidden rounded border border-ptn-border px-1.5 py-0.5 font-mono text-[10px] text-ptn-muted sm:block">Esc</kbd>
-        </label>
+        <div className="sh-sd-top">
+          <label>
+            <Icon name="search" />
+            <span className="sr-only">ค้นทั้งเว็บ</span>
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={e => { setQuery(e.target.value); setActive(0) }}
+              placeholder="ค้นตัวละคร เซ็ต โหมด หรือแท็ก"
+              autoComplete="off"
+              role="combobox"
+              aria-expanded="true"
+              aria-controls={listId}
+              aria-activedescendant={flat.length ? optionId(current) : undefined}
+              aria-autocomplete="list"
+            />
+          </label>
+          <button type="button" onClick={onClose}>ปิด</button>
+        </div>
 
-        <div ref={listRef} id={listId} role="listbox" aria-label="ผลการค้นหา" className="max-h-[60vh] overflow-y-auto p-2">
+        <div ref={listRef} id={listId} role="listbox" aria-label="ผลการค้นหา" className="sh-sd-list">
           {groups.map(g => (
             <div key={g.kind} role="group" aria-label={KIND_LABEL[g.kind]}>
-              <p className="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-ptn-disabled">{KIND_LABEL[g.kind]}</p>
+              <h3>{KIND_LABEL[g.kind]}</h3>
               {g.items.map(item => {
                 const i = flat.indexOf(item)
                 return (
@@ -114,24 +119,21 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
                     id={optionId(i)}
                     role="option"
                     aria-selected={i === current}
+                    className="sh-sd-row"
                     onMouseMove={() => i !== current && setActive(i)}
                     onClick={() => open(item)}
-                    className={cn('flex cursor-pointer items-center gap-3 rounded px-2 py-1.5 text-sm',
-                      i === current ? 'bg-ptn-elevated text-ptn-text' : 'text-ptn-muted')}
                   >
-                    {item.img
-                      ? <img src={item.img} alt="" loading="lazy" className="h-8 w-8 shrink-0 rounded object-cover object-top" />
-                      : <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-ptn-bg"><ChevronRight size={14} /></span>}
-                    <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                    {item.sub && <span className="shrink-0 text-xs text-ptn-disabled">{item.sub}</span>}
+                    <span className="sh-sd-pic" data-fit={item.kind === 'class' ? 'contain' : undefined}>
+                      {item.img ? <img src={item.img} alt="" loading="lazy" /> : <Icon name={KIND_ICON[item.kind]} />}
+                    </span>
+                    <span>{item.label}</span>
+                    {item.sub && <small>{item.sub}</small>}
                   </div>
                 )
               })}
             </div>
           ))}
-          {query.trim() && flat.length === 0 && (
-            <p className="px-2 py-8 text-center text-sm text-ptn-muted">{items ? 'ไม่พบผลลัพธ์' : 'กำลังโหลด…'}</p>
-          )}
+          {query.trim() && flat.length === 0 && <p className="sh-sd-none">{items ? 'ไม่พบผลลัพธ์' : 'กำลังโหลด'}</p>}
         </div>
       </div>
     </div>,

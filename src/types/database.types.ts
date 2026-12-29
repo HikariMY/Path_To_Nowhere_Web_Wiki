@@ -367,6 +367,16 @@ export type RedeemCodeRow = {
   created_at: string
 }
 
+// supabase_migration_official_posts.sql — โพสต์ X ทางการบนหน้าแรก (logic อยู่ใน lib/officialPosts.ts)
+export type OfficialPostRow = {
+  /** เลขโพสต์บน X — เก็บเป็นข้อความ เพราะยาวเกินตัวเลขของ JavaScript */
+  id: string
+  summary: string
+  character_id: string | null
+  is_active: boolean
+  created_at: string
+}
+
 /** แถวเดียว id = 1 */
 export type SiteStatusRow = {
   id: number
@@ -463,6 +473,9 @@ export interface Database {
         FK<'game_mode_sources_mode_id_fkey', 'mode_id', 'game_modes'>,
       ]>
 
+      official_posts: TableOf<OfficialPostRow, [
+        FK<'official_posts_character_id_fkey', 'character_id', 'characters'>,
+      ]>
       redeem_codes: TableOf<RedeemCodeRow>
       site_status:  TableOf<SiteStatusRow>
 

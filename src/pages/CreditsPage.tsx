@@ -18,6 +18,17 @@ export function CreditsPage() {
       <h1 className="font-heading text-2xl font-bold text-ptn-text mb-1">เครดิตแหล่งข้อมูล</h1>
       <p className="text-xs text-ptn-disabled mb-8">ข้อมูลตัวละครและเกมบนเว็บนี้มาจากที่ไหนบ้าง</p>
 
+      <Section title="เกี่ยวกับ Project Duck">
+        <p>
+          วิกิและฐานข้อมูลภาษาไทยสำหรับแฟนเกม Path to Nowhere รวบรวมข้อมูลตัวละคร สกิล Crimebrand และอีเวนต์ในเกม
+          พร้อมเทียร์ลิสต์และทีมแนะนำจากทีมงาน เปิดดูได้ทั้งหมดโดยไม่ต้องสมัครสมาชิก การเข้าสู่ระบบมีไว้สำหรับทีมงานเท่านั้น
+        </p>
+        <p lang="en">
+          Project Duck is a Thai fan-made wiki and character database for Path to Nowhere.
+          Everything is open to read without an account. Signing in is for the site team only.
+        </p>
+      </Section>
+
       <Section title="เกม Path to Nowhere">
         <p>
           ตัวละคร เนื้อเรื่อง ภาพประกอบ และเนื้อหาเกมทั้งหมด เป็นลิขสิทธิ์ของ AISNO ผู้พัฒนาเกม Path to Nowhere

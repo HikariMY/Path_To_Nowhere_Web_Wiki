@@ -3,7 +3,7 @@
 // ให้คะแนน: ตรงทั้งคำ 0 · ขึ้นต้นด้วย 1 · ขึ้นต้นคำใดคำหนึ่ง 2 · มีอยู่ข้างใน 3 (น้อย = ดีกว่า)
 // ============================================================
 
-export type SearchKind = 'page' | 'character' | 'crimebrand' | 'mode'
+export type SearchKind = 'page' | 'character' | 'class' | 'crimebrand' | 'mode' | 'tag'
 
 export interface SearchItem {
   kind: SearchKind
@@ -14,13 +14,15 @@ export interface SearchItem {
   img?: string | null
 }
 
-export const KIND_ORDER: readonly SearchKind[] = ['page', 'character', 'crimebrand', 'mode']
+export const KIND_ORDER: readonly SearchKind[] = ['character', 'class', 'crimebrand', 'mode', 'tag', 'page']
 
 export const KIND_LABEL: Record<SearchKind, string> = {
   page: 'หน้า',
   character: 'ตัวละคร',
+  class: 'คลาส',
   crimebrand: 'Crimebrand',
   mode: 'ไกด์โหมด',
+  tag: 'แท็ก',
 }
 
 export const DEFAULT_RESULT_LIMIT = 20

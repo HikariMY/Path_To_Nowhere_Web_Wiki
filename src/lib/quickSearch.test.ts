@@ -49,9 +49,9 @@ describe('groupResults', () => {
   it('groups by kind in a fixed order', () => {
     const groups = groupResults([item('A', 'mode'), item('B', 'page'), item('C', 'character'), item('D', 'page')])
     expect(groups.map(g => [g.kind, g.items.map(i => i.label)])).toEqual([
-      ['page', ['B', 'D']],
       ['character', ['C']],
       ['mode', ['A']],
+      ['page', ['B', 'D']],
     ])
   })
 })
