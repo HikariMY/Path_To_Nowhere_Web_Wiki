@@ -48,18 +48,23 @@ export function ClassTag({ jobClass }: { jobClass: string }) {
 
 export const Face = ({ character }: { character: ArtCharacter }) => <span className="face"><Art character={character} /></span>
 
-/** การ์ดตัวละครมาตรฐานของทุกหน้า */
-export function CharCard({ character, note }: { character: CardCharacter; note?: ReactNode }) {
+/** เนื้อในของการ์ดตัวละคร ใช้ในลิงก์หรือปุ่มที่มีคลาส "card cut" */
+export function CardFace({ character, note }: { character: CardCharacter; note?: ReactNode }) {
   return (
-    <Link className="card cut" to={`/characters/${character.slug}`}>
+    <>
       <Art character={character} />
       <Rank rank={character.rarity} />
       {TENDENCY_ICON[character.job_class] && (
         <img className="cl" src={TENDENCY_ICON[character.job_class]} alt={JOB_CLASS_LABEL[character.job_class] ?? ''} />
       )}
       <span className="nm"><BreakName name={character.name} />{note && <span className="tag">{note}</span>}</span>
-    </Link>
+    </>
   )
+}
+
+/** การ์ดตัวละครมาตรฐานของทุกหน้า */
+export function CharCard({ character, note }: { character: CardCharacter; note?: ReactNode }) {
+  return <Link className="card cut" to={`/characters/${character.slug}`}><CardFace character={character} note={note} /></Link>
 }
 
 /** ชื่อแบบ A·B ให้ตัดบรรทัดหลังจุดได้ */

@@ -12,7 +12,7 @@ export function TierMarkBadge({ mark, className }: { mark: TierMarkKey; classNam
   if (!m) return null
   return (
     <span
-      title={`${m.label} — ${m.th}`}
+      title={`${m.label}: ${m.th}`}
       className={cn('inline-grid h-4 w-4 shrink-0 place-items-center font-mono text-[10px] font-bold leading-none text-white shadow-[0_0_0_1px_rgba(0,0,0,.8)]', className)}
       style={{ background: m.color }}
     >
@@ -88,7 +88,7 @@ export function TierLegend({ keys }: { keys: TierMarkKey[] }) {
       {marks.map(m => (
         <li key={m.key} className="flex items-start gap-2 text-sm">
           <TierMarkBadge mark={m.key} className="mt-0.5" />
-          <span><b className="text-ptn-text">{m.label}</b> <span className="text-ptn-muted">— {m.th}</span></span>
+          <span><b className="text-ptn-text">{m.label}</b> <span className="text-ptn-muted">{m.th}</span></span>
         </li>
       ))}
     </ul>

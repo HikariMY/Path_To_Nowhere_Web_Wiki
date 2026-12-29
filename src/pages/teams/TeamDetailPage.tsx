@@ -1,150 +1,111 @@
-import { useEffect, useState } from 'react'
+import { useCallback } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ChevronLeft, Edit2, Lock, Share2, Trash2 } from 'lucide-react'
-import { supabase } from '../../lib/supabase'
-import { useAuth } from '../../contexts/AuthContext'
+import { Icon } from '../../components/shell/Icon'
+import { PageState } from '../../components/site/PageState'
+import { Sheet } from '../../components/site/Sheet'
+import { TagMark } from '../../components/site/TagChip'
 import { useToast } from '../../components/ui/Toast'
-import { Avatar } from '../../components/ui/Avatar'
-import { Button } from '../../components/ui/Button'
-import { Card } from '../../components/ui/Card'
-import { PageLoader } from '../../components/ui/Spinner'
-import { TierCharCard } from '../../components/tier-lists/TierParts'
-import { CrimebrandBadge, TeamSummaryPanel } from '../../components/teams/TeamParts'
-import { useTeamCatalog } from '../../hooks/useTeamCatalog'
-import { memberCrimebrands, parseMembers, type TeamMember } from '../../lib/team'
-import { formatRelativeTime } from '../../lib/utils'
-import type { Profile } from '../../types'
-import type { TeamRow } from '../../types/database.types'
+import { useAuth } from '../../contexts/AuthContext'
+import { useLoaded } from '../../hooks/useLoaded'
+import { JOB_CLASS_LABEL, TENDENCY_ICON } from '../../lib/constants'
+import { fullDate } from '../../lib/eventBoard'
+import { supabase } from '../../lib/supabase'
+import { tagStyle } from '../../lib/tagHue'
+import { teamSummary } from '../../lib/team'
+import { loadStaffTeams, loadTeam, type TeamView } from './teamData'
+import { TeamSheet, type TeamLookup } from './TeamSheet'
+import { useTeamLookup } from './useTeamLookup'
 
-type TeamView = Omit<TeamRow, 'members'> & {
-  members: TeamMember[]
-  author: Pick<Profile, 'username' | 'display_name' | 'avatar_url' | 'role'> | null
+/** หน้าดูทีม ลิงก์นี้ใช้แชร์ */
+export function TeamDetailPage() {
+  const { id = '' } = useParams<{ id: string }>()
+  return <TeamLoader key={id} id={id} />
 }
 
-/** หน้าดูทีม — ลิงก์นี้ใช้แชร์ */
-export function TeamDetailPage() {
-  const { id } = useParams<{ id: string }>()
-  const { user, isAdmin, loading: authLoading } = useAuth()
+function TeamLoader({ id }: { id: string }) {
+  const { isAdmin, loading } = useAuth()
+  // ห่อผลไว้ในอ็อบเจกต์ แยก "ไม่พบ" ออกจาก "ยังโหลดอยู่"
+  const found = useLoaded(useCallback(async () => ({ team: await loadTeam(id) }), [id]))
+  const { lookup, failed, retry } = useTeamLookup()
+  if (!found.data || !lookup || loading) {
+    return <PageState failed={found.failed || failed} onRetry={() => { found.retry(); retry() }} />
+  }
+  const { team } = found.data
+  // ทีมที่สมาชิกเคยจัดไว้ปิดแล้ว เหลือให้แอดมินดู
+  if (!team || (!isAdmin && !team.authorIsAdmin)) {
+    return (
+      <div className="pd"><div className="wrap none">
+        <h1>ไม่พบทีมนี้</h1><p className="soft">อาจถูกลบหรือปิดไปแล้ว</p><Link className="btn" to="/teams">ดูทีมทั้งหมด</Link>
+      </div></div>
+    )
+  }
+  return <TeamFile team={team} lookup={lookup} />
+}
+
+function TeamFile({ team, lookup }: { team: TeamView; lookup: TeamLookup }) {
+  return (
+    <div className="pd">
+      <div className="wrap tmh">
+        <Link className="more" to="/teams"><Icon name="left" />ทีมแนะนำ</Link>
+        <h1 className="pg">{team.title}</h1>
+        <p className="soft small">{[team.isPublic ? '' : 'ทีมส่วนตัว', team.author && `จัดโดย ${team.author}`, `อัปเดต ${fullDate(Date.parse(team.updatedAt))}`].filter(Boolean).join(', ')}</p>
+        <Tools team={team} />
+      </div>
+      <div className="wrap tms2">
+        <TeamSheet team={team} lookup={lookup} />
+        <Summary team={team} lookup={lookup} />
+      </div>
+    </div>
+  )
+}
+
+function Tools({ team }: { team: TeamView }) {
+  const { user, isAdmin } = useAuth()
   const { toast } = useToast()
   const navigate = useNavigate()
-  const { catalog, failed, retry } = useTeamCatalog()
-  const [team, setTeam] = useState<TeamView | null | 'missing'>(null)
 
-  useEffect(() => {
-    let active = true
-    supabase.from('teams').select('*, author:profiles(username, display_name, avatar_url, role)').eq('id', id!).maybeSingle()
-      .then(({ data }) => {
-        if (!active) return
-        if (!data) { setTeam('missing'); return }
-        const author = Array.isArray(data.author) ? data.author[0] ?? null : data.author
-        setTeam({ ...data, author, members: parseMembers(data.members) })
-      })
-    return () => { active = false }
-  }, [id])
-
-  if (authLoading) return <PageLoader />
-  // ทีมที่สมาชิกเคยจัดไว้ปิดแล้ว — เหลือให้แอดมินดู
-  if (team === 'missing' || (team && !isAdmin && team.author?.role !== 'admin')) {
-    return (
-      <div className="py-20 text-center text-ptn-muted">
-        ไม่พบทีมนี้ (อาจถูกลบหรือปิดไปแล้ว)
-        <div className="mt-3"><Link to="/teams" className="text-ptn-cyan hover:underline">ดูทีมทั้งหมด</Link></div>
-      </div>
-    )
-  }
-  if (failed) {
-    return (
-      <div className="py-20 text-center text-sm text-ptn-muted">
-        โหลดข้อมูลตัวละครไม่สำเร็จ
-        <div className="mt-3"><Button size="sm" variant="outline" onClick={retry}>ลองใหม่</Button></div>
-      </div>
-    )
-  }
-  if (!team || !catalog) return <PageLoader />
-
-  const isOwner = isAdmin && user?.id === team.author_id
-
-  const handleShare = async () => {
+  const share = async () => {
     const url = window.location.href
     try {
       await navigator.clipboard.writeText(url)
       toast('คัดลอกลิงก์ทีมแล้ว', 'success')
     } catch {
-      toast(`คัดลอกไม่ได้ — ลิงก์: ${url}`, 'info')
+      toast(`คัดลอกไม่ได้ ลิงก์คือ ${url}`, 'info')
     }
   }
-
-  const handleDelete = async () => {
+  const remove = async () => {
     if (!confirm(`ลบทีม "${team.title}"?`)) return
     const { error } = await supabase.from('teams').delete().eq('id', team.id)
-    if (error) { toast('ลบไม่สำเร็จ: ' + error.message, 'error'); return }
+    if (error) { toast(`ลบไม่สำเร็จ: ${error.message}`, 'error'); return }
     toast('ลบทีมแล้ว', 'success')
+    loadStaffTeams.clear()
     navigate('/teams')
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6">
-      <Link to="/teams" className="mb-4 flex w-fit items-center gap-1.5 text-sm text-ptn-muted hover:text-ptn-text">
-        <ChevronLeft size={16} /> ทีมทั้งหมด
-      </Link>
-
-      <Card className="mb-4 p-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="flex items-center gap-2 font-heading text-2xl font-bold text-ptn-text">
-              {team.title}
-              {!team.is_public && (
-                <span title="ทีมส่วนตัว — เห็นแค่คุณ" className="text-ptn-muted"><Lock size={16} /></span>
-              )}
-            </h1>
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ptn-muted">
-              {team.author && (
-                <span className="flex items-center gap-1.5">
-                  <Avatar src={team.author.avatar_url} username={team.author.username} size="sm" />
-                  {team.author.display_name || team.author.username}
-                </span>
-              )}
-              <span>· อัปเดต {formatRelativeTime(team.updated_at)}</span>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {team.is_public && (
-              <Button size="sm" variant="outline" onClick={handleShare}><Share2 size={13} /> แชร์ลิงก์</Button>
-            )}
-            {isOwner && (
-              <Link to={`/teams/${team.id}/edit`}><Button size="sm" variant="ghost"><Edit2 size={13} /> แก้ไข</Button></Link>
-            )}
-            {isAdmin && (
-              <Button size="sm" variant="danger" onClick={handleDelete}><Trash2 size={13} /> ลบ</Button>
-            )}
-          </div>
-        </div>
-        {team.description && <p className="mt-3 whitespace-pre-line text-sm text-ptn-muted">{team.description}</p>}
-      </Card>
-
-      <div className="grid gap-4 md:grid-cols-[1fr_18rem]">
-        <section aria-label="ตัวละครในทีม" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {team.members.map(member => {
-            const char = catalog.charById.get(member.character_id)
-            const { buildName, slots } = memberCrimebrands(member, catalog.buildById)
-            return (
-              <Card key={member.character_id} className="flex flex-col gap-2 p-2">
-                {char ? (
-                  <Link to={`/characters/${char.slug}`} className="w-fit"><TierCharCard char={char} /></Link>
-                ) : (
-                  <span className="text-xs text-ptn-muted">ตัวละครถูกลบ</span>
-                )}
-                {slots.length > 0
-                  ? <CrimebrandBadge buildName={buildName} slots={slots} cbById={catalog.cbById} />
-                  : <p className="text-[11px] text-ptn-disabled">ไม่ระบุ Crimebrand</p>}
-              </Card>
-            )
-          })}
-        </section>
-        <div className="md:sticky md:top-20 md:self-start">
-          <TeamSummaryPanel members={team.members} catalog={catalog} />
-        </div>
-      </div>
+    <div className="row">
+      {team.isPublic && <button type="button" className="btn" onClick={share}><Icon name="copy" />คัดลอกลิงก์</button>}
+      {isAdmin && user?.id === team.authorId && <Link className="btn" to={`/teams/${team.id}/edit`}><Icon name="edit" />แก้ไข</Link>}
+      {isAdmin && <button type="button" className="btn" onClick={remove}><Icon name="x" />ลบ</button>}
     </div>
+  )
+}
+
+function Summary({ team, lookup }: { team: TeamView; lookup: TeamLookup }) {
+  const { classes, tags } = teamSummary(team.members, lookup.byId)
+  if (classes.length === 0) return null
+  return (
+    <Sheet title="ทีมนี้มีอะไรบ้าง">
+      <div className="pad sum2">
+        <ul className="row">
+          {classes.map(c => <li key={c.key} className="pill cls1">{TENDENCY_ICON[c.key] && <img src={TENDENCY_ICON[c.key]} alt="" />}{JOB_CLASS_LABEL[c.key] ?? c.key} x{c.count}</li>)}
+        </ul>
+        {tags.length > 0 && (
+          <ul className="row">
+            {tags.map(t => <li key={t.key} className="pill tgt" style={tagStyle(t.key)}><TagMark tag={t.key} />{t.key}{t.count > 1 && ` x${t.count}`}</li>)}
+          </ul>
+        )}
+      </div>
+    </Sheet>
   )
 }

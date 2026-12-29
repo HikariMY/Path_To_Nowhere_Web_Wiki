@@ -1,75 +1,67 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronRight, Compass } from 'lucide-react'
-import { supabase } from '../../lib/supabase'
-import { hasCnInfo } from '../../lib/gameModes'
+import { Icon } from '../../components/shell/Icon'
+import { PageState } from '../../components/site/PageState'
+import { Sheet } from '../../components/site/Sheet'
+import { useLoaded } from '../../hooks/useLoaded'
 import type { GameModeRow } from '../../types'
-import { Card } from '../../components/ui/Card'
-import { PageLoader } from '../../components/ui/Spinner'
-import { ModeStatusBadges, SeasonBadge } from './ModeParts'
+import { loadModes, modeState, plain, screenOf, SEA_MAP, SEA_PINS } from './modeData'
 
-/** หน้ารวมไกด์โหมด — ข้อมูล Global เช็กในเกมเอง + สรุปจากผู้เล่นเซิร์ฟจีนพร้อมเครดิต */
+/** หน้ารวมไกด์โหมด — แผนที่ DisSea ในเกมเป็นเมนู */
 export function ModesPage() {
-  const [modes, setModes] = useState<GameModeRow[]>([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    let cancelled = false
-    supabase.from('game_modes').select('*').order('sort_order').order('name')
-      .then(({ data, error }) => {
-        if (cancelled) return
-        // ยังไม่ได้รัน migration / โหลดไม่ได้ → แสดงหน้าว่าง ไม่ทำให้หน้าพัง
-        setModes(error ? [] : (data || []) as GameModeRow[])
-        setLoading(false)
-      })
-    return () => { cancelled = true }
-  }, [])
-
-  if (loading) return <PageLoader />
-
+  const { data, failed, retry } = useLoaded(loadModes)
+  if (!data) return <PageState failed={failed} onRetry={retry} />
+  const sea = data.modes.filter(m => m.slug in SEA_PINS)
+  const later = data.modes.filter(m => !m.in_global && !sea.includes(m))
+  const rest = data.modes.filter(m => m.in_global && !sea.includes(m))
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <div className="mb-6">
-        <h1 className="font-heading text-3xl font-bold text-ptn-text flex items-center gap-3">
-          <Compass size={28} className="text-ptn-red" />
-          ไกด์โหมด
-        </h1>
-        <p className="mt-1 text-ptn-muted">
-          วิธีเล่นและข้อมูลรอบปัจจุบันของแต่ละโหมด ชื่อและข้อมูลเซิร์ฟ Global เช็กในเกมเอง เสริมด้วยสรุปจากผู้เล่นเซิร์ฟจีน พร้อมเครดิตและลิงก์ต้นฉบับ
-        </p>
-      </div>
-
-      {modes.length === 0 ? (
-        <Card className="p-8 text-center text-ptn-muted">ยังไม่มีไกด์โหมด</Card>
-      ) : (
-        <div className="grid gap-3 md:grid-cols-2">
-          {modes.map((m, i) => (
-            <Link key={m.id} to={`/modes/${m.slug}`}>
-              <Card hover className="flex h-full items-center gap-4 p-4">
-                <span className="hidden font-heading text-4xl font-bold italic text-transparent [-webkit-text-stroke:1px_rgba(239,68,68,.7)] sm:block">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  {m.tag && <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ptn-muted">{m.tag}</p>}
-                  <h2 className="font-heading text-xl font-bold italic text-ptn-text">{m.name}</h2>
-                  {m.global_menu && <p className="font-mono text-[11px] uppercase text-ptn-disabled">อยู่ใน {m.global_menu}</p>}
-                  {m.summary && <p className="text-sm text-ptn-muted line-clamp-3">{m.summary}</p>}
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    <ModeStatusBadges mode={m} />
-                    <SeasonBadge mode={m} />
-                    {hasCnInfo(m) && <span className="rounded border border-ptn-border bg-ptn-elevated px-2 py-0.5 text-xs text-ptn-muted">+ ข้อมูลเซิร์ฟจีน</span>}
-                  </div>
-                </div>
-                <ChevronRight size={18} className="shrink-0 text-ptn-muted" />
-              </Card>
-            </Link>
-          ))}
+    <div className="pd">
+      <section className="top3">
+        <div className="scene"><img className="bd" src={SEA_MAP} alt="" /></div>
+        <div className="wrap">
+          <h1 className="pg">ไกด์โหมด</h1>
+          <div className="sea">
+            <div className="col">
+              <nav className="map cut" aria-label="แผนที่ DisSea">
+                <img src={SEA_MAP} alt="แผนที่ DisSea ในเกม" />
+                {sea.map(m => {
+                  const [left, top] = SEA_PINS[m.slug]
+                  return <Link key={m.id} to={`/modes/${m.slug}`} style={{ left: `${left}%`, top: `${top}%` }}>{m.name}</Link>
+                })}
+              </nav>
+              {rest.length > 0 && <Sheet title="โหมดอื่น" className="o3"><ModeList modes={rest} /></Sheet>}
+            </div>
+            <div className="col">
+              {sea.length > 0 && <Sheet title="โหมดใน DisSea" className="o2"><ModeList modes={sea} /></Sheet>}
+              {later.length > 0 && <Sheet title="ยังไม่พบใน Global" className="o4"><ModeList modes={later} /></Sheet>}
+            </div>
+          </div>
         </div>
-      )}
-
-      <p className="mt-6 text-xs text-ptn-disabled">
-        ข้อมูลจากเซิร์ฟจีนสรุปโดยทีม Project Duck ไม่ใช่คำแปลทั้งบท อ่านรายละเอียดเต็มที่ลิงก์ต้นฉบับ · ข้อมูลเซิร์ฟจีนอาจมาก่อนหรือต่างจากเซิร์ฟ Global
-      </p>
+      </section>
     </div>
+  )
+}
+
+function ModeList({ modes }: { modes: readonly GameModeRow[] }) {
+  const pictured = modes.some(m => screenOf(m.slug))
+  return (
+    <ul className={pictured ? 'ml2' : 'ml2 plain'}>
+      {modes.map(m => {
+        const screen = screenOf(m.slug)
+        const state = modeState(m)
+        return (
+          <li key={m.id}>
+            <Link to={`/modes/${m.slug}`}>
+              {screen ? <img src={screen} alt="" loading="lazy" /> : <i><Icon name="book" /></i>}
+              <span>
+                <strong>{m.name}</strong>
+                <span className="tag two">{plain(m.summary || m.tag)}</span>
+                {state && <span className="tag st2">{state}</span>}
+              </span>
+              <Icon name="right" />
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
   )
 }

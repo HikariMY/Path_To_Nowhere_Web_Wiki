@@ -16,7 +16,6 @@ import { CreditsPage } from './pages/CreditsPage'
 import { CharactersPage } from './pages/characters/CharactersPage'
 import { CharacterDetailPage } from './pages/characters/CharacterDetailPage'
 import { TierListsPage } from './pages/tier-lists/TierListsPage'
-import { TierListDetailPage } from './pages/tier-lists/TierListDetailPage'
 import { TierListCreatePage } from './pages/tier-lists/TierListCreatePage'
 import { TeamsPage } from './pages/teams/TeamsPage'
 import { TeamDetailPage } from './pages/teams/TeamDetailPage'
@@ -27,7 +26,6 @@ import { GameInfoPage } from './pages/GameInfoPage'
 import { ModesPage } from './pages/modes/ModesPage'
 import { ModeDetailPage } from './pages/modes/ModeDetailPage'
 import { CrimebrandsPage } from './pages/crimebrands/CrimebrandsPage'
-import { CrimebrandDetailPage } from './pages/crimebrands/CrimebrandDetailPage'
 import { AdminCrimebrandsPage } from './pages/admin/AdminCrimebrandsPage'
 import { AdminForumPostsPage } from './pages/admin/AdminForumPostsPage'
 import { AdminReportsPage } from './pages/admin/AdminReportsPage'
@@ -76,15 +74,14 @@ export default function App() {
               <Route path="modes/:slug" element={<ModeDetailPage />} />
 
               {/* Crimebrands */}
-              <Route path="crimebrands" element={<CrimebrandsPage />} />
-              <Route path="crimebrands/:slug" element={<CrimebrandDetailPage />} />
+              <Route path="crimebrands/:slug?" element={<CrimebrandsPage />} />
 
               {/* Tier Lists */}
               <Route path="tier-lists" element={<TierListsPage />} />
               <Route path="tier-lists/create" element={
                 <ProtectedRoute requiredRole="admin"><TierListCreatePage /></ProtectedRoute>
               } />
-              <Route path="tier-lists/:id" element={<TierListDetailPage />} />
+              <Route path="tier-lists/:id" element={<TierListsPage />} />
               <Route path="tier-lists/:id/edit" element={
                 <ProtectedRoute requiredRole="admin"><TierListCreatePage /></ProtectedRoute>
               } />

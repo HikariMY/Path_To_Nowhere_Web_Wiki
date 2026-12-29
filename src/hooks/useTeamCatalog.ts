@@ -49,7 +49,7 @@ type BuildRow = {
 const PAGE_SIZE = 1000
 
 /** build ทั้งหมด — ดึงทีละหน้า เลื่อนตามจำนวนแถวที่ได้จริง (Max Rows อาจต่ำกว่า PAGE_SIZE) */
-async function fetchAllBuilds(): Promise<BuildRow[]> {
+export async function fetchAllBuilds(): Promise<BuildRow[]> {
   let rows: BuildRow[] = []
   while (true) {
     const { data, error } = await supabase
@@ -64,7 +64,7 @@ async function fetchAllBuilds(): Promise<BuildRow[]> {
   }
 }
 
-const toBuild = (row: BuildRow): TeamBuild => ({
+export const toBuild = (row: BuildRow): TeamBuild => ({
   id: row.id,
   character_id: row.character_id,
   build_name: row.build_name,

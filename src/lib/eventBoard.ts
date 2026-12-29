@@ -17,6 +17,7 @@ const MAX_EVENTS = 4
 const thai = (at: number, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', ...options }).format(at)
 export const shortDate = (at: number): string => thai(at, { day: 'numeric', month: 'short' })
+export const fullDate = (at: number): string => thai(at, { day: 'numeric', month: 'short', year: 'numeric' })
 const clockTime = (at: number) => `${thai(at, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })} น.`
 
 const time = (value: string | null) => (value ? Date.parse(value) : null)
