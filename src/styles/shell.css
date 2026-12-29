@@ -26,9 +26,9 @@
 
 /* สลับธีม */
 .skin { display: flex; font-family: var(--body); border: 1px solid var(--line); }
-.skin button { min-height: 44px; padding: 0 14px; font-size: 14px; color: var(--soft); }
-.skin button:hover { color: var(--ink); background: var(--raise); }
-.skin button[aria-pressed='true'] { font-weight: 600; color: var(--ink); background: var(--raise); }
+.sh .skin button { min-height: 44px; padding: 0 14px; font-size: 14px; color: var(--soft); }
+.sh .skin button:hover { color: var(--ink); background: var(--raise); }
+.sh .skin button[aria-pressed='true'] { font-weight: 600; color: var(--ink); background: var(--raise); }
 
 /* เมนูบัญชีของแอดมิน */
 .sh-user { position: relative; }
@@ -57,7 +57,7 @@ html:has(.tray:not([hidden])) .sh-up { bottom: calc(137px + env(safe-area-inset-
 @media (max-width: 899px) { .nav-away .sh-top { translate: 0 -100%; } }
 @media (min-width: 900px) {
   .sh-top .skin { display: flex; }
-  .sh-top .skin button { padding-inline: 11px; }
+  .sh.sh-top .skin button { padding-inline: 11px; }
 }
 @media (min-width: 1080px) {
   .site { padding-bottom: 0; }
