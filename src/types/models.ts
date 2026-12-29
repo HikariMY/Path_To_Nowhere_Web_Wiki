@@ -67,6 +67,20 @@ export interface ShackleBreak {
   icon_url?: string
 }
 
+// ---- ชุด (สกิน) ของตัวละคร (characters.skins jsonb) ----
+
+// ช่องทางที่ได้ชุดมา — ความหมายและป้ายภาษาไทยอยู่ใน lib/skins.ts
+export type SkinObtain = 'shop' | 'pass' | 'event' | 'other' | 'retired'
+
+export interface CharacterSkin {
+  id: string
+  name_cn: string
+  name_th: string
+  released_cn: string | null   // YYYY-MM-DD วันที่ออกในเซิร์ฟจีน
+  obtain: SkinObtain
+  image_url: string            // /skins/... ในเว็บ หรือ URL ใน bucket characters
+}
+
 // ---- Reforge schema (characters.reforge jsonb) ----
 
 // ค่าที่นับรวมได้ เช่น Attack +4.5% หรือ HP +250 (label เดียวกัน + unit เดียวกัน = บวกรวมกัน)

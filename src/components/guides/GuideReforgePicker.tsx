@@ -5,7 +5,7 @@ import { sanitizeBuild, toggleNode, totalCost, type ExAnchorOption } from '../..
 import type { ReforgeData } from '../../types/models'
 import { ReforgeTree, type ReforgeSelection } from '../reforge/ReforgeTree'
 import { CostMeter } from '../reforge/CostMeter'
-import { displayName } from '../reforge/reforgeStyle'
+import { anchorLabel } from '../reforge/reforgeStyle'
 
 /** เลือก build Reforge ที่จะแนบในไกด์ — กดโหนดในต้นไม้เพื่อเปิด/ปิด */
 export function GuideReforgePicker({ data, exOptions, nodes, ex, onChange }: {
@@ -44,7 +44,7 @@ export function GuideReforgePicker({ data, exOptions, nodes, ex, onChange }: {
         <CostMeter used={totalCost(data, nodes)} />
       </div>
 
-      <ReforgeTree data={data} activeIds={nodes} selection={selection} onSelect={onSelect} onToggle={() => {}} />
+      <ReforgeTree data={data} activeIds={nodes} selection={selection} onSelect={onSelect} />
 
       {exOptions.length > 0 && (
         <label className="flex flex-wrap items-center gap-2 text-sm text-ptn-muted">
@@ -57,7 +57,7 @@ export function GuideReforgePicker({ data, exOptions, nodes, ex, onChange }: {
             <option value="">— ไม่ระบุ —</option>
             {exOptions.map(o => (
               <option key={o.character_id} value={o.character_id}>
-                {o.character_name} - {displayName(o.anchor)}
+                {anchorLabel(o)}
               </option>
             ))}
           </select>

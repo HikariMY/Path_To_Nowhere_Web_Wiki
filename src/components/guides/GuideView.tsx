@@ -9,7 +9,7 @@ import remarkGfm from 'remark-gfm'
 import type { CharacterGuideRow } from '../../types/database.types'
 import type { CharacterSkill, ReforgeData, ReforgeGuideBuild, ShackleBreak } from '../../types/models'
 import { parseGuideBuild, type ExAnchorOption } from '../../lib/reforge'
-import { displayName } from '../reforge/reforgeStyle'
+import { anchorLabel } from '../reforge/reforgeStyle'
 import { GuideReforgeBuild } from './GuideReforgeBuild'
 import { Card } from '../ui/Card'
 import { Avatar } from '../ui/Avatar'
@@ -249,7 +249,7 @@ export function GuideView({
             <GuideReforgeBuild
               build={build}
               data={reforge}
-              exName={exOption ? `${exOption.character_name} - ${displayName(exOption.anchor)}` : null}
+              exName={exOption ? anchorLabel(exOption) : null}
               onOpen={onOpenReforge && (() => onOpenReforge(build))}
             />
           )}

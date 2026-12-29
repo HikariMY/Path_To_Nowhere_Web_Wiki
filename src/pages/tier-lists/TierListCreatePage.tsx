@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowDown, ArrowUp, Palette, Plus, Save, Trash2, X } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
-import type { Character, TierListMeta, TierRow } from '../../types'
+import type { TierListMeta, TierRow } from '../../types'
 import { Input } from '../../components/ui/Input'
 import { Textarea } from '../../components/ui/Textarea'
 import { Button } from '../../components/ui/Button'
@@ -18,6 +18,7 @@ import {
   addTier, buildMetaPayload, charsInColumn, clampColumns, findPlacement, moveTier, normalizeTiersForSave,
   parseRoleColumns, placeCharacter, readTierListMeta, recolorTier, removeTier, renameTier, setTierNote,
   readCharDetail, toggleCharMark, unassignedIds, updateCharDetail,
+  TIER_CHARACTER_COLUMNS, type TierCharacter,
 } from '../../lib/tierList'
 import { TIER_MARKS } from '../../lib/tierMarks'
 import { TierCharCard, TierMarkBadge } from '../../components/tier-lists/TierParts'
@@ -38,7 +39,7 @@ export function TierListCreatePage() {
   const [tiers, setTiers] = useState<TierRow[]>(
     TIER_COLORS.map(t => ({ label: t.label, color: t.color, character_ids: [] }))
   )
-  const [characters, setCharacters] = useState<Character[]>([])
+  const [characters, setCharacters] = useState<TierCharacter[]>([])
   const [loading, setLoading] = useState(false)
   const [initLoading, setInitLoading] = useState(true)
   // ลาก (จอกว้าง) กับแตะเลือก (มือถือ) ใช้ตัวละครคนละตัวแปร — แตะแล้วค่อยแตะแถวที่จะวาง
@@ -52,8 +53,8 @@ export function TierListCreatePage() {
 
   useEffect(() => {
     const init = async () => {
-      const { data: chars } = await supabase.from('characters').select('*').order('rarity').order('name')
-      setCharacters(chars || [])
+      const { data: chars } = await supabase.from('characters').select(TIER_CHARACTER_COLUMNS).order('rarity').order('name')
+      setCharacters((chars || []) as TierCharacter[])
 
       if (isEdit) {
         const { data: existing } = await supabase.from('tier_lists').select('*').eq('id', id).single()
@@ -77,7 +78,7 @@ export function TierListCreatePage() {
   const charMap = Object.fromEntries(characters.map(c => [c.id, c]))
   const unassigned = unassignedIds(characters.map(c => c.id), tiers)
     .map(cid => charMap[cid])
-    .filter((c): c is Character => !!c)
+    .filter((c): c is TierCharacter => !!c)
 
   const cols = meta.roleColumns
 

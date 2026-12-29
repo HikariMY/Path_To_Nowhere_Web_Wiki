@@ -1,63 +1,10 @@
 /* ============================================================
-   ธีม Slash — Reforge (กระดานต้นไม้ · แถบ COST · ปุ่มสลับมุมมอง)
-   ใช้ทั้งสองธีม — ต้นไม้ Reforge ใช้โทนแดงกุหลาบแบบในเกมทั้งสองธีม ธีม Duck เปลี่ยนแค่พื้นปุ่มสลับ (ท้ายไฟล์)
-   ต้นไม้ / แถบ COST / แผงรายละเอียดใช้ทั้งแท็บ Reforge, ตัวเลือก build ในไกด์ และหน้าแอดมิน จึงได้หน้าตาเดียวกัน
-   กล่องมุมตัดใช้ .slash-panel จาก slash-home.css · ลบไฟล์นี้ = หน้าตากลับเป็นแบบเดิม
+   แถบ COST ของฟอร์มไกด์และหน้าแอดมิน (ต้นไม้ Reforge อยู่ใน character-file.css)
    ============================================================ */
-
-/* ---------- กระดานต้นไม้: มุมตัด ---------- */
-html .slash-rf-board {
-  border-radius: 0;
-  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
-}
-
-/* เลขสเตจตัวโปร่งขนาดใหญ่ด้านหลังแต่ละสเตจ (ข้อความจาก data-stage) */
-html .slash-rf-stage { isolation: isolate; }
-html .slash-rf-stage::before {
-  content: attr(data-stage);
-  content: attr(data-stage) / '';
-  position: absolute;
-  z-index: -1;
-  right: 0.4rem;
-  top: 0.2rem;
-  font: 700 4.5rem / 1 'Rajdhani', sans-serif;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(251, 113, 133, 0.18);
-  pointer-events: none;
-  user-select: none;
-}
-
-/* ป้าย STAGE 01: แถบแดงเฉียงนำหน้า — เว้นขวาเท่าความกว้างแถบ ตัวหนังสือจะยังอยู่กลาง */
-html .slash-rf-stage-no { padding-right: 1.35rem; }
-html .slash-rf-stage-no::before {
-  content: '';
-  display: inline-block;
-  width: 0.9rem;
-  height: 3px;
-  margin-right: 0.45rem;
-  vertical-align: middle;
-  background: #e11d48;
-  box-shadow: 0 0 8px #fb7185;
-  transform: skewX(-40deg);
-}
-
-/* ---------- แถบ COST และปุ่มสลับมุมมอง: ทรงสี่เหลี่ยมด้านขนาน ---------- */
-html .slash-rf-cost,
-html .slash-rf-seg {
+html .slash-rf-cost {
+  padding-inline: 1.1rem;
   border-radius: 0;
   clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
 }
-html .slash-rf-cost { padding-inline: 1.1rem; }
-/* เกิน COST: ขอบแดงด้านข้างถูกตัดเฉียงหายไป จึงขีดแดงใต้กล่องแทน */
+/* เกิน COST: ขอบด้านข้างถูกตัดเฉียงหายไป จึงขีดแดงใต้กล่องแทน */
 html .slash-rf-cost[data-over] { box-shadow: inset 0 -2px 0 #ef4444; }
-
-/* ปุ่มสลับมุมมอง: ขอบเฉียงถูกตัด จึงใช้พื้นแทนเส้นขอบ · ปุ่มยังชิดขอบรูปทรง เว้นแค่ปลายเฉียง */
-html .slash-rf-seg {
-  border-width: 0;
-  background: #161922;
-}
-html .slash-rf-seg > :first-child { padding-left: 1rem; }
-html .slash-rf-seg > :last-child { padding-right: 1rem; }
-
-/* ---------- สีธีม Duck ---------- */
-html.theme-duck .slash-rf-seg { background: #341550; }

@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { GripVertical, Search } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { JOB_CLASS_LABEL } from '../../lib/constants'
-import { filterCharacters } from '../../lib/tierList'
-import type { Character } from '../../types'
+import { filterCharacters, type TierCharacter } from '../../lib/tierList'
 import { TierCharCard } from './TierParts'
 
 const RARITIES = ['S', 'A', 'B', 'C'] as const
@@ -13,7 +12,7 @@ const RARITIES = ['S', 'A', 'B', 'C'] as const
  * กดการ์ดเพื่อเลือก (มือถือ) หรือลากไปวาง (จอกว้าง); ตอนเลือกตัวละครในแถวอยู่ กดพื้นที่นี้เพื่อเอาออก
  */
 export function CharacterPool({ characters, selected, onSelect, onDragStart, onDragEnd, onDropHere, total, selectedInTier = false }: {
-  characters: Character[]
+  characters: TierCharacter[]
   selected: string | null
   onSelect: (id: string) => void
   onDragStart: (id: string) => void

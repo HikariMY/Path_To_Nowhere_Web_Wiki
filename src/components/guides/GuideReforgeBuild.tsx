@@ -34,10 +34,10 @@ export function GuideReforgeBuild({ build, data, exName, onOpen }: {
             {picked.map(n => (
               <span
                 key={n.id}
-                className="rounded border-l-2 bg-ptn-bg px-1.5 py-0.5 text-xs text-ptn-text"
-                style={{ borderLeftColor: nodeRingColor(n) }}
+                className="inline-flex items-center gap-1.5 rounded bg-ptn-bg px-1.5 py-0.5 text-xs text-ptn-text"
                 title={n.description_th || n.description}
               >
+                <i className="h-2 w-2 shrink-0 rounded-full" style={{ background: nodeRingColor(n) }} aria-hidden="true" />
                 S{slotDef(n.slot).stage} · {displayName(n)}
               </span>
             ))}
