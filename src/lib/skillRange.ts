@@ -1,7 +1,7 @@
 import type { SkillRange } from '../types/models'
 
 // ขนาด grid ที่แอดมินเลือกได้ — ใช้ร่วมกันทั้งฟอร์มสกิลและ Exclusive Crimebrand
-// ขนาดอื่นของ s1n ให้ยัดลงขนาดที่ใหญ่กว่าแล้วเว้นช่องว่าง (เช่น 1×4 → 3×4)
+// ขนาดที่ไม่มีในรายการให้ยัดลงขนาดที่ใหญ่กว่าแล้วเว้นช่องว่าง (เช่น 1×4 → 3×4)
 // label ใช้ตัวคูณ × (U+00D7) — ปุ่มที่เลือกอยู่ดูจาก rows/cols ไม่ได้เทียบ label
 export const GRID_PRESETS: readonly { label: string; rows: number; cols: number }[] = [
   { label: '1×1', rows: 1, cols: 1 },

@@ -31,79 +31,6 @@ const DEMO_ANNOUNCEMENTS: Announcement[] = [
   { id: '3', content: 'ร่วมสร้างเทียร์ลิสต์ของชุมชนได้แล้ว' },
 ]
 
-// ค่าตั้งต้นของฟิลด์ที่ demo event ไม่ได้ใช้ — กันไม่ให้ต้องเขียนซ้ำทุกก้อน
-const DEMO_EVENT_BASE = {
-  subtitle: null,
-  is_featured: false,
-  image_position: '50% 50%',
-  featured_character_ids: null,
-  featured_character_images: null,
-} satisfies Partial<GameEvent>
-
-// Fallback demo events — synced with s1n.gg data (as of 2026-03-22)
-const DEMO_EVENTS: GameEvent[] = [
-  {
-    ...DEMO_EVENT_BASE,
-    id: '1',
-    title: 'Midnight Silhouette — คิสึกิ ฮิโตมิ',
-    description: 'อีเวนต์สุ่มตัวละคร S-Rank ใหม่ Kisugi Hitomi ผู้มีพลังพิเศษอันลึกลับแห่งราตรี ร่วมเดินทางและไขปริศนาแห่งเงาในคืนมืด',
-    event_type: 'story',
-    banner_url: null,
-    start_date: '2026-03-08T04:00:00Z',
-    end_date: '2026-04-07T13:00:00Z',
-    is_active: true,
-    created_at: new Date().toISOString(),
-  },
-  {
-    ...DEMO_EVENT_BASE,
-    id: '2',
-    title: 'Velvet Nightglow — คิสึกิ รุย',
-    description: 'อีเวนต์สุ่มตัวละคร S-Rank Kisugi Rui แห่งแสงกำมะหยี่ยามค่ำคืน สัมผัสพลังของตระกูล Kisugi ทั้งสองพี่น้องในอีเวนต์นี้',
-    event_type: 'story',
-    banner_url: null,
-    start_date: '2026-03-08T04:00:00Z',
-    end_date: '2026-04-07T13:00:00Z',
-    is_active: true,
-    created_at: new Date().toISOString(),
-  },
-  {
-    ...DEMO_EVENT_BASE,
-    id: '3',
-    title: 'Jelena & Raven — Directional',
-    description: 'อีเวนต์ Directional สุ่มตัวละคร A-Rank Jelena และ Raven ทั้งคู่พร้อมกัน โอกาสพิเศษในการรับตัวละครหายากทั้งสองในคราวเดียว',
-    event_type: 'other',
-    banner_url: null,
-    start_date: '2026-03-08T04:00:00Z',
-    end_date: '2026-04-07T13:00:00Z',
-    is_active: true,
-    created_at: new Date().toISOString(),
-  },
-  {
-    ...DEMO_EVENT_BASE,
-    id: '4',
-    title: 'Rebellious Uproar — Synex รีรัน',
-    description: 'รีรัน Routine สุ่มตัวละคร S-Rank Synex กลับมาอีกครั้ง! หากพลาดครั้งก่อน นี่คือโอกาสของคุณในการรับ Synex มาร่วมทีม',
-    event_type: 'rerun',
-    banner_url: null,
-    start_date: '2026-03-24T13:00:00Z',
-    end_date: '2026-04-07T13:00:00Z',
-    is_active: true,
-    created_at: new Date().toISOString(),
-  },
-  {
-    ...DEMO_EVENT_BASE,
-    id: '5',
-    title: 'Lichen — อีเวนต์ใหม่',
-    description: 'อีเวนต์สุ่มตัวละคร S-Rank ใหม่ Lichen กำลังจะมาในเร็วๆ นี้ เตรียมพลังงานและสะสมทรัพยากรให้พร้อม',
-    event_type: 'story',
-    banner_url: null,
-    start_date: '2026-04-07T13:00:00Z',
-    end_date: '2026-04-22T04:00:00Z',
-    is_active: true,
-    created_at: new Date().toISOString(),
-  },
-]
-
 /** ปุ่มกาง/ย่อรายการอีเวนต์ที่เกิน VISIBLE_EVENTS */
 function ShowMoreEvents({ total, expanded, onToggle }: {
   total: number
@@ -128,6 +55,7 @@ export function HomePage() {
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
   const [stats, setStats] = useState<Stats>({ characters: 0, events: 0, posts: 0, tierLists: 0 })
   const [loading, setLoading] = useState(true)
+  const [eventsFailed, setEventsFailed] = useState(false)
   const [showAllActive, setShowAllActive] = useState(false)
   const [showAllUpcoming, setShowAllUpcoming] = useState(false)
 
@@ -141,16 +69,22 @@ export function HomePage() {
           supabase.from('tier_lists').select('id', { count: 'exact', head: true }).eq('is_public', true),
           supabase.from('announcements').select('id, content').eq('is_active', true).order('sort_order').order('created_at'),
         ])
-        setEvents(eventsRes.data && eventsRes.data.length > 0 ? eventsRes.data : DEMO_EVENTS)
+        if (eventsRes.error) {
+          console.error('โหลดอีเวนต์ไม่สำเร็จ', eventsRes.error)
+          setEventsFailed(true)
+        }
+        setEvents(eventsRes.data ?? [])
         setAnnouncements(announcementsRes.data && announcementsRes.data.length > 0 ? announcementsRes.data as Announcement[] : DEMO_ANNOUNCEMENTS)
         setStats({
           characters: charsRes.count || 0,
-          events: eventsRes.count || DEMO_EVENTS.length,
+          events: eventsRes.data?.length ?? 0,
           posts: postsRes.count || 0,
           tierLists: tiersRes.count || 0,
         })
-      } catch {
-        setEvents(DEMO_EVENTS)
+      } catch (error) {
+        console.error('โหลดข้อมูลหน้าแรกไม่สำเร็จ', error)
+        setEventsFailed(true)
+        setEvents([])
         setAnnouncements(DEMO_ANNOUNCEMENTS)
       } finally {
         setLoading(false)
@@ -214,7 +148,11 @@ export function HomePage() {
           </div>
           <div className="space-y-2">
             {activeEvents.length === 0 && (
-              <Card className="p-6 text-center text-ptn-muted">ไม่มีอีเวนต์ที่กำลังดำเนินอยู่ในขณะนี้</Card>
+              <Card className="p-6 text-center text-ptn-muted">
+                {eventsFailed
+                  ? 'โหลดอีเวนต์ไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง'
+                  : 'ไม่มีอีเวนต์ที่กำลังดำเนินอยู่ในขณะนี้'}
+              </Card>
             )}
             {(showAllActive ? activeEvents : activeEvents.slice(0, VISIBLE_EVENTS)).map(event => (
               <EventBannerCard key={event.id} event={event} countdownTarget={event.end_date} countdownLabel="สิ้นสุดใน" />
