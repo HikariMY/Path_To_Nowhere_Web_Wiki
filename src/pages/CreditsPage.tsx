@@ -11,7 +11,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-/** หน้าให้เครดิตแหล่งข้อมูลที่เว็บนี้ใช้ — โดยเฉพาะ s1n.gg และเกม Path to Nowhere */
+/** หน้าให้เครดิตแหล่งข้อมูลที่เว็บนี้ใช้ ชื่อ s1n.gg ต้องอยู่ต่อ ตราบที่ข้อมูลเดิมจากที่นั่นยังแสดงบนเว็บ */
 export function CreditsPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
@@ -36,20 +36,10 @@ export function CreditsPage() {
         </p>
       </Section>
 
-      <Section title="s1n.gg">
-        <p>
-          ข้อมูลตัวละครส่วนใหญ่บนเว็บนี้ — สเตตัส สกิล Shackle Break Crimebrand build และรูปภาพประกอบ —
-          รวบรวมและแปลมาจาก{' '}
-          <a href="https://s1n.gg" target="_blank" rel="noopener noreferrer" className="text-ptn-cyan hover:underline">
-            s1n.gg
-          </a>{' '}
-          ขอบคุณทีมงาน s1n ที่รวบรวมข้อมูลเกมไว้ให้ชุมชน
-        </p>
-      </Section>
-
       <Section title="无期迷途WIKI (BWIKI)">
         <p>
-          ข้อมูลตัวละครบางส่วนอ้างอิงจาก{' '}
+          แหล่งหลักที่เราใช้ตอนนี้ ระดับ สังกัด คลาส และค่าสเตตัสของตัวละครทุกตัวตรวจเทียบกับที่นี่แล้ว
+          ส่วนตัวเลขสกิลกำลังทยอยตรวจ รูปสกินและสรุปไกด์โหมดเกมก็อ้างอิงจาก{' '}
           <a href="https://wiki.biligame.com/wqmt/" target="_blank" rel="noopener noreferrer" className="text-ptn-cyan hover:underline">
             无期迷途WIKI (BWIKI)
           </a>{' '}
@@ -68,6 +58,21 @@ export function CreditsPage() {
             Path to Nowhere Wiki
           </a>{' '}
           บน Fandom ซึ่งเผยแพร่ภายใต้สัญญาอนุญาต CC BY-SA เช่นกัน
+        </p>
+      </Section>
+
+      <Section title="s1n.gg (ข้อมูลเดิม)">
+        <p>
+          ข้อมูลช่วงแรกของเว็บ เช่น คำอธิบายสกิล Shackle, Crimebrand build และรูปประกอบ
+          ส่วนใหญ่รวบรวมและแปลมาจาก{' '}
+          <a href="https://s1n.gg" target="_blank" rel="noopener noreferrer" className="text-ptn-cyan hover:underline">
+            s1n.gg
+          </a>{' '}
+          และบางส่วนยังแสดงอยู่บนเว็บ ขอบคุณทีมงาน s1n ที่รวบรวมข้อมูลเกมไว้ให้ชุมชน
+        </p>
+        <p>
+          ตั้งแต่วันที่ 29 ธันวาคม 2026 เราไม่นำข้อมูลใหม่จาก s1n.gg มาใช้แล้ว
+          และกำลังทยอยตรวจข้อมูลเดิมเทียบกับ BWIKI
         </p>
       </Section>
 
