@@ -36,7 +36,7 @@ export function sectionFromParams(params: URLSearchParams, hasReforge: boolean):
 /** query ของลิงก์ไปหน้าย่อย — คง build ที่จัดไว้ใน URL ไม่ให้หายตอนสลับหน้า */
 export function sectionSearch(params: URLSearchParams, section: SectionId): string {
   const next = new URLSearchParams(params)
-  next.delete('src')
+  if (section !== 'guides') next.delete('src')
   if (section === 'info' && !next.has('build')) next.delete('tab')
   else next.set('tab', section)
   const query = next.toString()

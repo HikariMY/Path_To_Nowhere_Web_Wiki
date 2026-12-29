@@ -24,11 +24,11 @@ export function CharacterReforgeTab({ character, data, skills }: {
   const { toast } = useToast()
   const [searchParams, setSearchParams] = useSearchParams()
 
-  // ?build= ใน URL มาก่อน Recommended Set ชุดแรก
-  const [activeIds, setActiveIds] = useState<string[]>(() => {
-    const fromUrl = decodeBuild(data, searchParams.get('build'))
-    return fromUrl.length > 0 ? fromUrl : sanitizeBuild(data, data.presets[0]?.node_ids ?? [])
-  })
+  // ?build= ใน URL มาก่อน Recommended Set ชุดแรก · ?build= ที่ว่างแปลว่าตั้งใจไม่เปิดโหนดไหนเลย
+  const [activeIds, setActiveIds] = useState<string[]>(() =>
+    searchParams.has('build')
+      ? decodeBuild(data, searchParams.get('build'))
+      : sanitizeBuild(data, data.presets[0]?.node_ids ?? []))
   // ลิงก์ที่มี build แต่ไม่มี ex แปลว่าคนแชร์ไม่ได้ใส่ EX ไม่ใช่ให้เติมค่าเริ่มต้น
   const [exId, setExId] = useState<string | null>(() =>
     searchParams.get('ex') ?? (!searchParams.has('build') && data.ex_anchor ? character.id : null))
@@ -40,8 +40,7 @@ export function CharacterReforgeTab({ character, data, skills }: {
     setSearchParams(prev => {
       const next = new URLSearchParams(prev)
       next.set('tab', 'reforge')
-      if (activeIds.length > 0) next.set('build', encodeBuild(activeIds))
-      else next.delete('build')
+      next.set('build', encodeBuild(activeIds))
       if (exId) next.set('ex', exId)
       else next.delete('ex')
       return next

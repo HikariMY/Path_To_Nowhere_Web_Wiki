@@ -93,16 +93,16 @@ export function FileHeader({ character, roster, reforgeSearch, onTag }: {
   const art = character.portrait_url || character.splash_url
   const codes = (character.tags as string[] | null) ?? []
   const tags = (character.ability_tags as string[] | null) ?? []
-  const stamp = character.is_unreleased ? 'ยังไม่มาใน Global' : character.is_limited ? 'Limited' : ''
+  const stamps = [character.is_unreleased && 'ยังไม่มาใน Global', character.is_limited && 'Limited'].filter(s => typeof s === 'string')
   return (
     <div className="cf-top">
       {art && <Scene src={art} />}
       <div className="cf-wrap">
         <div className="cf-paper">
-          {(codes.length > 0 || stamp) && (
+          {(codes.length > 0 || stamps.length > 0) && (
             <div className="cf-paper-head">
               {codes.map(code => <FileCode key={code} code={code} />)}
-              {stamp && <span className="cf-stamp">{stamp}</span>}
+              {stamps.map(s => <span key={s} className="cf-stamp">{s}</span>)}
             </div>
           )}
           <h1 className="cf-name">{character.name}</h1>
