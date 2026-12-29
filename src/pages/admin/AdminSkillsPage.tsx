@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Plus, Edit2, Trash2, Search, Zap, Unlink, Sword, Layers, Network, Globe2 } from 'lucide-react'
+import { Plus, Edit2, Trash2, Search, Zap, Unlink, Sword, Layers, Network, Globe2, Shirt } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import type { Character } from '../../types'
 import { Button } from '../../components/ui/Button'
@@ -19,6 +19,7 @@ import { ShacklesPanel } from './ShacklesPanel'
 import { CharacterInfoPanel } from './CharacterInfoPanel'
 import { CrimebrandBuildsPanel } from './CrimebrandBuildsPanel'
 import { ReforgePanel } from './ReforgePanel'
+import { SkinsPanel } from './SkinsPanel'
 import { CnGuidesPanel } from './CnGuidesPanel'
 
 // ── types ───────────────────────────────────────────────────────────────────
@@ -167,7 +168,7 @@ export function AdminSkillsPage() {
   const [deleting, setDeleting] = useState<string | null>(null)
   const [exclusiveForm, setExclusiveForm] = useState<ExclusiveForm>(blankExclusive())
   const [savingExclusive, setSavingExclusive] = useState(false)
-  const [rightTab, setRightTab] = useState<'info' | 'skills' | 'shackles' | 'builds' | 'reforge' | 'cn'>('info')
+  const [rightTab, setRightTab] = useState<'info' | 'skills' | 'shackles' | 'builds' | 'reforge' | 'skins' | 'cn'>('info')
   const [creating, setCreating] = useState(false)
 
   useEffect(() => { fetchChars() }, [])
@@ -421,7 +422,7 @@ export function AdminSkillsPage() {
 
             {/* Tabs: ข้อมูลตัวละคร / สกิล / Shackle — ใช้ตัวละครที่เลือกร่วมกัน */}
             <div className="flex gap-1 mb-4 border-b border-ptn-border overflow-x-auto">
-              {([['info', 'ข้อมูลตัวละคร', Sword], ['skills', 'สกิล & Crimebrand', Zap], ['shackles', 'Shackle Break', Unlink], ['builds', 'Crimebrand Builds', Layers], ['reforge', 'Reforge', Network], ['cn', 'ไกด์ผู้เล่นจีน', Globe2]] as const).map(([key, label, Icon]) => (
+              {([['info', 'ข้อมูลตัวละคร', Sword], ['skills', 'สกิล & Crimebrand', Zap], ['shackles', 'Shackle Break', Unlink], ['builds', 'Crimebrand Builds', Layers], ['reforge', 'Reforge', Network], ['skins', 'สกิน', Shirt], ['cn', 'ไกด์ผู้เล่นจีน', Globe2]] as const).map(([key, label, Icon]) => (
                 <button
                   key={key}
                   onClick={() => setRightTab(key)}
@@ -442,6 +443,8 @@ export function AdminSkillsPage() {
               <CrimebrandBuildsPanel key={selectedChar.id} characterId={selectedChar.id} />
             ) : rightTab === 'reforge' ? (
               <ReforgePanel key={selectedChar.id} characterId={selectedChar.id} characterName={selectedChar.name} />
+            ) : rightTab === 'skins' ? (
+              <SkinsPanel key={selectedChar.id} characterId={selectedChar.id} characterName={selectedChar.name} />
             ) : rightTab === 'cn' ? (
               <CnGuidesPanel key={selectedChar.id} characterId={selectedChar.id} characterName={selectedChar.name} />
             ) : rightTab === 'shackles' ? (

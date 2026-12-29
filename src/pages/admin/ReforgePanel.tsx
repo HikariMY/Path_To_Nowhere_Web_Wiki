@@ -218,7 +218,6 @@ export function ReforgePanel({ characterId, characterName }: { characterId: stri
               setPreviewSel(sel)
               if (sel?.kind === 'node') setPreviewIds(prev => toggleNode(draft, prev, sel.id))
             }}
-            onToggle={() => {}}
           />
         ) : (
           <Card className="p-6 text-center text-sm text-ptn-disabled">เพิ่มโหนดเพื่อดูพรีวิว</Card>

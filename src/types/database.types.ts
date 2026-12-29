@@ -69,6 +69,7 @@ export type CharacterRow = {
   skills: Json
   shackles: Json
   reforge: Json | null
+  skins: Json | null
   tags: string[] | null
   ability_tags: string[] | null
   trivia: Json

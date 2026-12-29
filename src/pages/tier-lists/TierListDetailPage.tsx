@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { ChevronLeft, Crown, Edit2, Trash2, Clock, ExternalLink } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
-import type { TierListWithAuthor, Character, TierRow, TierListMeta } from '../../types'
+import type { TierListWithAuthor, TierRow, TierListMeta } from '../../types'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Avatar } from '../../components/ui/Avatar'
@@ -11,7 +11,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../components/ui/Toast'
 import { cn, formatRelativeTime } from '../../lib/utils'
 import { TierCharCard, TierLabel, TierLegend, TierMarkBadge, TierServerBadges } from '../../components/tier-lists/TierParts'
-import { charsInColumn, findPlacement, readCharDetail, readTierListMeta, safeHttpUrl } from '../../lib/tierList'
+import { charsInColumn, findPlacement, readCharDetail, readTierListMeta, safeHttpUrl, TIER_CHARACTER_COLUMNS, type TierCharacter } from '../../lib/tierList'
 import { tierMark } from '../../lib/tierMarks'
 
 // เทียร์ลิสต์ทางการของอีกเซิร์ฟ — ใช้บอกว่าตัวเดียวกันอยู่ระดับไหน (Global ↔ CN)
@@ -23,7 +23,7 @@ export function TierListDetailPage() {
   const { toast } = useToast()
   const navigate = useNavigate()
   const [tierList, setTierList] = useState<TierListWithAuthor | null>(null)
-  const [characters, setCharacters] = useState<Character[]>([])
+  const [characters, setCharacters] = useState<TierCharacter[]>([])
   // จำว่าเป็นของเทียร์ลิสต์ไหน — กดลิงก์ไปอีกเทียร์ลิสต์ (หน้าเดิม id ใหม่) ค่าเก่าจะไม่ถูกใช้
   const [otherFor, setOtherFor] = useState<{ listId: string; list: OtherList } | null>(null)
   const [selectedFor, setSelectedFor] = useState<{ listId: string; charId: string } | null>(null)
@@ -57,9 +57,9 @@ export function TierListDetailPage() {
         if (allIds.length > 0) {
           const { data: chars } = await supabase
             .from('characters')
-            .select('*')
+            .select(TIER_CHARACTER_COLUMNS)
             .in('id', allIds)
-          setCharacters(chars || [])
+          setCharacters((chars || []) as TierCharacter[])
         }
         // เทียร์ลิสต์ทางการ: หาอันทางการปัจจุบันของอีกเซิร์ฟ — ยิงเฉพาะเมื่อรัน migration แล้ว (แถวมีคอลัมน์ server)
         const meta = readTierListMeta(tlData as Record<string, unknown>)
@@ -258,7 +258,7 @@ export function TierListDetailPage() {
 /** รายละเอียดตัวที่กดเลือก: เครื่องหมาย · หมายเหตุ · ระดับในอีกเซิร์ฟ · ลิงก์หน้าตัวละคร */
 function CharacterInfo({ charId, char, tiers, cols, other }: {
   charId: string | null
-  char: Character | undefined
+  char: TierCharacter | undefined
   tiers: TierRow[]
   cols: string[]
   other: OtherList | null

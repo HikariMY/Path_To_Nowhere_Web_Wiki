@@ -28,6 +28,13 @@ const COLLAB_SLUGS = new Set([
   'ff', 'narciso-anastasia', 'weather-forecast',
 ])
 
+// เฉพาะที่การ์ดและตัวกรองใช้ — ไม่โหลดสกิล สกิน ฯลฯ ของทุกตัวมาทั้งก้อน
+const LIST_COLUMNS = 'id,slug,name,rarity,job_class,faction,tags,ability_tags,portrait_url,portrait_pos,portrait_zoom,release_date,release_order,is_new,is_limited,is_unreleased,reforge'
+type ListCharacter = Pick<Character,
+  | 'id' | 'slug' | 'name' | 'rarity' | 'job_class' | 'faction' | 'tags' | 'ability_tags'
+  | 'portrait_url' | 'portrait_pos' | 'portrait_zoom' | 'release_date' | 'release_order'
+  | 'is_new' | 'is_limited' | 'is_unreleased' | 'reforge'>
+
 const RARITY_COLOR: Record<string, string> = {
   S: '#FFD700', A: '#C084FC', B: '#60A5FA', C: '#6EE7B7',
 }
@@ -35,7 +42,7 @@ const RARITY_COLOR: Record<string, string> = {
 
 export function CharactersPage() {
   const { groups: abilityTagGroups } = useAbilityTags()
-  const [characters, setCharacters] = useState<Character[]>([])
+  const [characters, setCharacters] = useState<ListCharacter[]>([])
   const [loading, setLoading] = useState(true)
   const [loadFailed, setLoadFailed] = useState(false)
   const [search, setSearch] = useState('')
@@ -54,14 +61,14 @@ export function CharactersPage() {
   }
 
   useEffect(() => {
-    supabase.from('characters').select('*')
+    supabase.from('characters').select(LIST_COLUMNS)
       .then(({ data, error }) => {
         if (error) {
           console.error('โหลดรายชื่อตัวละครไม่สำเร็จ', error)
           setLoadFailed(true)
         }
         // ใหม่สุดขึ้นก่อน
-        setCharacters([...(data ?? [])].sort((x, y) => (y.release_order ?? 0) - (x.release_order ?? 0)))
+        setCharacters([...((data ?? []) as unknown as ListCharacter[])].sort((x, y) => (y.release_order ?? 0) - (x.release_order ?? 0)))
         setLoading(false)
       })
   }, [])
@@ -251,7 +258,7 @@ export function CharactersPage() {
 }
 
 interface CharacterCardProps {
-  character: Character
+  character: ListCharacter
   hasReforge: boolean
 }
 

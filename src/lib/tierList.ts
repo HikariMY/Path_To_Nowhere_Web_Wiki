@@ -1,7 +1,11 @@
 import type {
-  TierCharDetail, TierListMeta, TierListSource, TierMarkKey, TierRow, TierServer,
+  Character, TierCharDetail, TierListMeta, TierListSource, TierMarkKey, TierRow, TierServer,
 } from '../types/models'
 import { isTierMarkKey } from './tierMarks'
+
+/** ข้อมูลตัวละครเท่าที่หน้าเทียร์ลิสต์ใช้ — ไม่โหลดสกิล/สกินมาทั้งก้อน */
+export type TierCharacter = Pick<Character, 'id' | 'slug' | 'name' | 'rarity' | 'job_class' | 'portrait_url'>
+export const TIER_CHARACTER_COLUMNS = 'id,slug,name,rarity,job_class,portrait_url'
 
 // ============================================================
 // Tier list — logic ล้วน ไม่แตะ React / Supabase

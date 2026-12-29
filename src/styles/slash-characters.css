@@ -1,6 +1,6 @@
 /* ============================================================
-   ธีม Slash — หน้าตัวละคร (การ์ดในรายการ · ส่วนหัวหน้ารายละเอียด · แถบแท็บ)
-   ใช้ทั้งสองธีม — สีในกฎหลักเป็นของธีมเดิม ธีม Duck เปลี่ยนสีในส่วน "สีธีม Duck" ท้ายไฟล์
+   ธีม Slash — หน้าตัวละคร (การ์ดในรายการ)
+   ใช้ทั้งสองธีม · หน้ารายละเอียดอยู่ใน character-file.css
    สีแรงค์มาจากตัวแปร --rc ที่คอมโพเนนต์ตั้งไว้ · ลบไฟล์นี้ = หน้าตากลับเป็นแบบเดิม
    ============================================================ */
 
@@ -43,70 +43,7 @@ html .slash-flag.border {
   background-color: color-mix(in srgb, currentColor 22%, rgba(0, 0, 0, 0.7));
 }
 
-/* ---------- ส่วนหัวหน้ารายละเอียด: มุมตัด · ภาพตัดเฉียง · ชื่อยักษ์ตัวโปร่งด้านหลัง ---------- */
-html .slash-ch-hero {
-  border-radius: 0;
-  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
-}
-html .slash-ch-portrait {
-  border-right-width: 0;
-  clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%);
-}
-html .slash-ch-portrait::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent 60%, color-mix(in srgb, var(--rc, #C8102E) 35%, transparent));
-}
-html .slash-ch-info {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-html .slash-ch-ghost {
-  display: block;
-  position: absolute;
-  z-index: -1;
-  right: -0.06em;
-  bottom: -0.22em;
-  font: 700 clamp(4rem, 11vw, 8rem) / 1 'Rajdhani', sans-serif;
-  color: transparent;
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--rc, #C8102E) 30%, transparent);
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
-}
-html .slash-ch-name { text-shadow: 0 0 30px color-mix(in srgb, var(--rc, #C8102E) 35%, transparent); }
-
-/* ---------- แถบแท็บ: แท็บที่เลือกมีพื้นแดงจาง + รอยปาดเฉียงด้านล่าง ---------- */
-html .slash-tab { position: relative; }
-html .slash-tab[data-active] {
-  border-bottom-color: transparent;
-  background: linear-gradient(0deg, rgba(200, 16, 46, 0.12), transparent);
-}
-html .slash-tab[data-active]::after {
-  content: '';
-  position: absolute;
-  /* เว้นจากขอบมากกว่ามุมตัด 16px ของส่วนหัว — แท็บแรกจะได้ไม่โดนตัดปลาย */
-  left: 1.1rem;
-  right: 1.1rem;
-  bottom: 0;
-  height: 3px;
-  background: #C8102E;
-  transform: skewX(-40deg);
-  box-shadow: 0 0 10px #FF2B42;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html .slash-cc::before { display: none; }
   html .slash-cc-name::before { transition: none; }
 }
-
-/* ---------- สีธีม Duck: แท็บที่เลือกเป็นม่วง/ชมพู (สีแรงค์ --rc ใช้เหมือนกันทั้งสองธีม) ---------- */
-/* index.css ทับ border-ptn-red ของธีม Duck ด้วย !important จึงต้องใช้ !important ซ่อนขอบล่างเดิมเช่นกัน */
-html.theme-duck .slash-tab[data-active] {
-  border-bottom-color: transparent !important;
-  background: linear-gradient(0deg, rgba(147, 51, 234, 0.18), transparent);
-}
-html.theme-duck .slash-tab[data-active]::after { background: #9333ea; box-shadow: 0 0 10px #f472b6; }
