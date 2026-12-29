@@ -31,7 +31,7 @@ export function TermDialog({ entry, tag, onTag, onClose }: {
         </p>
       ))}
       {source.leveled && entry.sections.some(s => s.body.some(p => p.kind === 'num')) && <p className="cf-soft cf-small">ตัวเลขที่ Lv.{MAX_SKILL_LEVEL}</p>}
-      {tag && <button type="button" className="cf-btn" onClick={() => onTag(tag)}>ความหมายทั่วไปของ {tag}</button>}
+      {tag && <button type="button" className="cf-btn" onClick={() => onTag(tag)}>ดูแท็ก {tag} และตัวอื่นที่มี</button>}
     </FileDialog>
   )
 }
