@@ -8,6 +8,7 @@ import { AdminLayout } from './components/layout/AdminLayout'
 
 // Pages
 import { HomePage } from './pages/HomePage'
+import { MenuPage } from './pages/MenuPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { AuthCallbackPage } from './pages/auth/AuthCallbackPage'
 import { PrivacyPage } from './pages/PrivacyPage'
@@ -55,6 +56,7 @@ export default function App() {
             {/* Public routes with main layout */}
             <Route element={<Layout />}>
               <Route index element={<HomePage />} />
+              <Route path="menu" element={<MenuPage />} />
               <Route path="login" element={<LoginPage />} />
               <Route path="auth/callback" element={<AuthCallbackPage />} />
               <Route path="privacy" element={<PrivacyPage />} />

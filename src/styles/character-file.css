@@ -1,25 +1,8 @@
 /* ============================================================
    หน้าแฟ้มตัวละคร (.cf) และต้นไม้ Reforge (.rf ใช้ในหลังบ้านและฟอร์มไกด์ด้วย)
-   ใช้ทั้งสองธีม รูปทรงเดียวกัน ต่างกันแค่ค่าในตัวแปรสีข้างล่าง
+   ใช้ทั้งสองธีม รูปทรงเดียวกัน ต่างกันแค่ค่าในตัวแปรสี (tokens.css)
    เขียนจากจอมือถือก่อน แล้วขยายด้วย min-width
    ============================================================ */
-html .cf, html .rf {
-  --bg: #08090C; --panel: #101218; --raise: #191D27; --line: #2A2F3B; --ink: #ECEEF2; --soft: #A3ABBA;
-  --field: #C8102E; --field-deep: #5E0A18; --accent: #FF5A6B; --track: #232833;
-  --sheet: rgb(13 15 21 / .86); --strip: rgb(200 16 46 / .2); --scrim: 8 9 12;
-  --tex: repeating-linear-gradient(0deg, rgb(255 90 107 / .055) 0 1px, transparent 1px 4px);
-  --fast: .18s cubic-bezier(.2, .8, .2, 1);
-  --serif: 'Playfair Display', 'IBM Plex Sans Thai', serif;
-  --digit: 'Chakra Petch', 'IBM Plex Sans Thai', sans-serif;
-  color: var(--ink);
-}
-html.theme-duck .cf, html.theme-duck .rf {
-  --bg: #1A0A2E; --panel: #2A1040; --raise: #3A185A; --line: #5A3388; --ink: #F5EEFF; --soft: #CDB5EC;
-  --field: #9333EA; --field-deep: #4A1580; --accent: #F9A8D4; --track: #431F68;
-  --sheet: rgb(37 14 62 / .86); --strip: rgb(249 168 212 / .16); --scrim: 26 10 46;
-  --tex: radial-gradient(60% 50% at 78% 12%, rgb(249 168 212 / .2), transparent), radial-gradient(50% 45% at 10% 80%, rgb(147 51 234 / .28), transparent);
-}
-
 .cf { position: relative; font: 16px/1.65 'IBM Plex Sans Thai', 'Inter', system-ui, sans-serif; }
 .cf * { min-width: 0; }
 .cf-wrap { max-width: 1240px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 48px); }
@@ -120,8 +103,8 @@ html.theme-duck .cf, html.theme-duck .rf {
 .cf-sub .cf-wrap { display: flex; align-items: center; gap: 16px; padding-block: 60px 14px; }
 .cf-sub .cf-name { font-size: clamp(28px, 7vw, 40px); }
 
-/* ---------- แถบหน้าย่อย: ติดใต้เมนูเว็บ (สูง 56px) ---------- */
-.cf-nav { position: sticky; top: 56px; z-index: 15; background: var(--panel); border-block: 1px solid var(--line); }
+/* ---------- แถบหน้าย่อย: ติดใต้เมนูเว็บ ---------- */
+.cf-nav { position: sticky; top: var(--stick); z-index: 15; transition: top .22s cubic-bezier(.2, .8, .2, 1); background: var(--panel); border-block: 1px solid var(--line); }
 .cf-nav .cf-wrap { display: flex; gap: 4px 20px; overflow-x: auto; scrollbar-width: none; }
 .cf-nav .cf-wrap::-webkit-scrollbar { display: none; }
 .cf-nav a { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding-inline: 4px; font-weight: 600; white-space: nowrap; color: var(--soft); }
@@ -169,7 +152,7 @@ html.theme-duck .cf, html.theme-duck .rf {
 .cf-skins h3 { font-size: 18px; }
 
 /* ---------- สกิล ---------- */
-.cf-slider { position: sticky; top: 106px; z-index: 14; display: flex; align-items: center; gap: 12px; padding-block: 10px; margin-top: -16px; background: var(--bg); }
+.cf-slider { position: sticky; top: calc(var(--stick) + 50px); z-index: 14; transition: top .22s cubic-bezier(.2, .8, .2, 1); display: flex; align-items: center; gap: 12px; padding-block: 10px; margin-top: -16px; background: var(--bg); }
 .cf-slider h2 { margin-right: 6px; }
 .cf-slider output { min-width: 66px; font: 700 22px/1 var(--digit); color: var(--accent); }
 .cf-slider input { flex: 1; max-width: 520px; height: 44px; margin: 0; appearance: none; background: none; cursor: pointer; }

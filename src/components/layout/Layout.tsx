@@ -1,41 +1,60 @@
-import { Outlet } from 'react-router-dom'
-import { useEffect, useState } from 'react'
-import { ChevronUp } from 'lucide-react'
-import { Navbar } from './Navbar'
+import { useEffect, useRef, useState } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import { Icon } from '../shell/Icon'
+import { BottomTabs } from './BottomTabs'
 import { Footer } from './Footer'
-import { StatusBar } from '../redeem/StatusBar'
+import { Navbar } from './Navbar'
+
+const AWAY_CLASS = 'nav-away'
+const AWAY_AFTER = 160   // เลื่อนลงเกินนี้ (px) เมนูบนของมือถือจึงหลบ
+const MIN_MOVE = 8
+const SHOW_UP_AFTER = 900
+
+/** มือถือ: เมนูบนหลบตอนอ่านลง กลับมาตอนเลื่อนขึ้น (คลาสบน html ให้แถบติดจออื่นขยับตาม) */
+function useNavAway() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const root = document.documentElement
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      if (Math.abs(y - last) < MIN_MOVE) return
+      root.classList.toggle(AWAY_CLASS, y > last && y > AWAY_AFTER)
+      last = y
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  useEffect(() => { document.documentElement.classList.remove(AWAY_CLASS) }, [pathname])
+}
 
 function ScrollToTop() {
   const [visible, setVisible] = useState(false)
-
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 300)
-    window.addEventListener('scroll', onScroll)
+    const onScroll = () => setVisible(window.scrollY > SHOW_UP_AFTER)
+    window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-
   if (!visible) return null
-
   return (
-    <button
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      className="fixed bottom-6 right-6 z-50 p-3 rounded-full bg-ptn-red hover:bg-ptn-red/80 text-white shadow-lg transition-all duration-300"
-      title="กลับขึ้นบน"
-    >
-      <ChevronUp size={20} />
+    <button type="button" className="sh sh-up" aria-label="กลับขึ้นบน" onClick={() => window.scrollTo({ top: 0 })}>
+      <Icon name="up" />
     </button>
   )
 }
 
 export function Layout() {
+  const main = useRef<HTMLElement>(null)
+  useNavAway()
   return (
-    <div className="flex flex-col min-h-screen bg-ptn-bg">
+    <div className="sh site">
+      <button type="button" className="sh-skip" onClick={() => main.current?.focus()}>ข้ามไปเนื้อหา</button>
       <Navbar />
-      <StatusBar />
-      <main className="flex-1">
+      <main ref={main} className="site-main" tabIndex={-1}>
         <Outlet />
       </main>
       <Footer />
+      <BottomTabs />
       <ScrollToTop />
     </div>
   )
