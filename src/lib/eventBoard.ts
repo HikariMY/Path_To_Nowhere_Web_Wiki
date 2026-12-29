@@ -12,6 +12,8 @@ const HOUR = 3_600_000
 const DAY = 24 * HOUR
 /** กิจกรรมที่เพิ่งจบยังโชว์ต่ออีกกี่วัน */
 const KEEP_ENDED_DAYS = 3
+/** สไลด์ใหญ่หน้าแรกมีได้มากสุดกี่แผ่น */
+const MAX_SLIDES = 6
 
 const thai = (at: number, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', ...options }).format(at)
@@ -58,22 +60,45 @@ const OFF_STAGE = ['maintenance']
 
 type StageEvent = EventTiming & Pick<EventRow, 'event_type' | 'is_featured'>
 
+/** เรียงตามคะแนนทีละช่อง น้อยมาก่อน */
+function byRank<T>(items: readonly T[], rank: (item: T) => number[]): T[] {
+  return items
+    .map(item => ({ item, r: rank(item) }))
+    .sort((a, b) => a.r.map((v, i) => v - b.r[i]).find(d => d !== 0) ?? 0)
+    .map(x => x.item)
+}
+
 /** กิจกรรมบนเวที: กำลังจัด → กำลังจะเริ่ม → เพิ่งจบไม่เกิน 3 วัน · ตัวที่ติดดาวและมีกำหนดจบขึ้นก่อนในกลุ่ม */
 export function stageEvents<T extends StageEvent>(events: readonly T[], now: number): T[] {
   const rank = (e: T) => [PHASE_ORDER[eventPhase(e, now)], e.end_date ? 0 : 1, e.is_featured ? 0 : 1, -(time(e.start_date) ?? 0)]
-  return events
+  const shown = events
     .filter(e => !isPool(e) && !OFF_STAGE.includes(e.event_type))
     .filter(e => eventPhase(e, now) !== 'ended' || (time(e.end_date) ?? 0) > now - KEEP_ENDED_DAYS * DAY)
-    .map(e => ({ e, r: rank(e) }))
-    .sort((a, b) => a.r.map((v, i) => v - b.r[i]).find(d => d !== 0) ?? 0)
-    .map(x => x.e)
+  return byRank(shown, rank)
 }
 
-/** ตู้ที่เปิดอยู่หรือกำลังจะเปิด ตู้ใหม่สุดขึ้นก่อน */
-export function openPools<T extends EventTiming & Pick<EventRow, 'event_type'>>(events: readonly T[], now: number): T[] {
-  return events
-    .filter(e => isPool(e) && eventPhase(e, now) !== 'ended')
-    .sort((a, b) => (time(b.start_date) ?? 0) - (time(a.start_date) ?? 0))
+const NEW_POOLS = ['gacha_new', 'gacha_new_limited']
+
+/** ตู้ที่เปิดอยู่หรือกำลังจะเปิด · เปิดอยู่ก่อน แล้วตัวที่ติดดาว แล้วตู้ใหม่ก่อนรีรัน แล้วเริ่มล่าสุดก่อน */
+export function openPools<T extends StageEvent>(events: readonly T[], now: number): T[] {
+  const rank = (e: T) => [PHASE_ORDER[eventPhase(e, now)], e.is_featured ? 0 : 1, NEW_POOLS.includes(e.event_type) ? 0 : 1, -(time(e.start_date) ?? 0)]
+  return byRank(events.filter(e => isPool(e) && eventPhase(e, now) !== 'ended'), rank)
+}
+
+/** สไลด์ใหญ่หน้าแรก: อีเวนต์ก่อน ตามด้วยตู้กาชา แล้วอีเวนต์ที่เพิ่งจบ · ตู้ที่ตัวเด่นทุกคนอยู่ในอีเวนต์ที่กำลังจัดแล้วไม่ขึ้นซ้ำ */
+export function heroSlides<T extends StageEvent & Pick<EventRow, 'featured_character_ids'>>(
+  events: readonly T[], now: number, leadIds: (pool: T) => readonly string[],
+): T[] {
+  const stage = stageEvents(events, now)
+  const ended = stage.filter(e => eventPhase(e, now) === 'ended')
+  const running = stage.filter(e => !ended.includes(e))
+  const shown = new Set(running.filter(e => eventPhase(e, now) === 'live').flatMap(e => e.featured_character_ids ?? []))
+  const repeats = (pool: T) => {
+    const leads = leadIds(pool)
+    return leads.length > 0 && leads.every(id => shown.has(id))
+  }
+  const pools = openPools(events, now).filter(p => !repeats(p))
+  return [...running, ...pools, ...ended].slice(0, MAX_SLIDES)
 }
 
 /** "ชื่อกิจกรรม — ชื่อรอง" ในฐานข้อมูล → แยกให้ชื่อหลักสั้นพอเป็นตัวใหญ่ */

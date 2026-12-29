@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { castOf, eventLeft, eventPhase, eventSpan, openPools, poolLeads, poolName, splitTitle, stageEvents } from './eventBoard'
+import { castOf, eventLeft, eventPhase, eventSpan, heroSlides, openPools, poolLeads, poolName, splitTitle, stageEvents } from './eventBoard'
 import type { EventRow } from '../types/database.types'
 
 const NOW = Date.parse('2026-12-29T05:00Z')
@@ -41,13 +41,38 @@ describe('เลือกอีเวนต์ขึ้นหน้าแรก'
     ]
     expect(stageEvents(list, NOW).map(e => e.title)).toEqual(['live', 'forever', 'soon', 'ended'])
   })
-  it('ตู้ที่จบแล้วไม่ขึ้น ตู้ใหม่สุดขึ้นก่อน', () => {
+  it('ตู้ที่จบแล้วไม่ขึ้น ตู้ที่เปิดอยู่มาก่อนตู้ที่ยังไม่เริ่ม', () => {
     const list = [
       event('rerun', null, '2027-01-05T00:00Z', { event_type: 'gacha_rerun' }),
       event('new', '2026-12-29T09:00Z', '2027-02-03T00:00Z', { event_type: 'gacha_new' }),
       event('gone', null, '2026-12-01T00:00Z', { event_type: 'gacha_new' }),
     ]
-    expect(openPools(list, NOW).map(e => e.title)).toEqual(['new', 'rerun'])
+    expect(openPools(list, NOW).map(e => e.title)).toEqual(['rerun', 'new'])
+  })
+  it('ตู้ที่เปิดพร้อมกัน: ติดดาวก่อน แล้วตู้ใหม่ก่อนรีรัน', () => {
+    const open = (title: string, more: Partial<EventRow>) => event(title, '2026-12-20T09:00Z', '2027-02-01T00:00Z', more)
+    const list = [
+      open('rerun', { event_type: 'gacha_rerun' }),
+      open('new', { event_type: 'gacha_new' }),
+      open('star', { event_type: 'gacha_rerun', is_featured: true }),
+    ]
+    expect(openPools(list, NOW).map(e => e.title)).toEqual(['star', 'new', 'rerun'])
+  })
+  it('สไลด์ใหญ่: อีเวนต์ ตู้ที่ไม่ซ้ำตัวเด่น แล้วตัวที่เพิ่งจบ', () => {
+    const list = [
+      event('ended', null, '2026-12-28T00:00Z', { featured_character_ids: ['d'] }),
+      event('same lead', null, '2027-02-01T00:00Z', { event_type: 'gacha_new', featured_character_ids: ['a'] }),
+      event('pair', null, '2027-01-20T00:00Z', { event_type: 'gacha_new', featured_character_ids: ['a', 'z'] }),
+      event('soon lead', null, '2027-01-20T00:00Z', { event_type: 'gacha_new', featured_character_ids: ['s'] }),
+      event('soon', '2027-01-01T00:00Z', '2027-02-01T00:00Z', { featured_character_ids: ['s'] }),
+      event('ended lead', null, '2027-01-05T00:00Z', { event_type: 'gacha_rerun', featured_character_ids: ['d'] }),
+      event('no cast', null, '2027-01-05T00:00Z', { event_type: 'gacha_rerun', featured_character_ids: null }),
+      event('live', null, '2027-02-01T00:00Z', { featured_character_ids: ['a'] }),
+    ].map(e => ({ featured_character_ids: null, ...e }))
+    expect(heroSlides(list, NOW, e => e.featured_character_ids ?? []).map(e => e.title)).toEqual(['live', 'soon', 'pair', 'soon lead', 'ended lead', 'no cast'])
+    expect(heroSlides(list.slice(0, 2), NOW, e => e.featured_character_ids ?? []).map(e => e.title)).toEqual(['same lead', 'ended'])
+    const many = Array.from({ length: 9 }, (_, i) => ({ featured_character_ids: null, ...event(`${i}`, null, '2027-02-01T00:00Z') }))
+    expect(heroSlides(many, NOW, e => e.featured_character_ids ?? [])).toHaveLength(6)
   })
 })
 
