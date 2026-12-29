@@ -14,7 +14,7 @@ import { ImageUpload } from '../../components/ui/ImageUpload'
 import { useToast } from '../../components/ui/Toast'
 import { useAuth } from '../../contexts/AuthContext'
 import { formatDate } from '../../lib/utils'
-import { GACHA_EVENT_TYPES, PERMANENT_EVENT_TYPES } from '../../lib/constants'
+import { PERMANENT_EVENT_TYPES } from '../../lib/constants'
 import { fromDateTimeInput, toDateTimeInput } from '../../lib/datetime'
 
 type CharOption = { id: string; name: string; portrait_url: string | null }
@@ -243,13 +243,13 @@ export function AdminEventsPage() {
     if (!error) setEvents(prev => prev.map(e => e.id === ev.id ? { ...e, is_active: !e.is_active } : e))
   }
 
-  // ติดดาวได้หลายอีเวนต์พร้อมกัน — หน้าแรกจะสลับให้อัตโนมัติทุก 6 วินาที
+  // ทุกรายการที่ใช้งานขึ้นสไลด์ใหญ่เอง ดาวมีไว้ดันให้ขึ้นก่อนในกลุ่มเดียวกัน
   const toggleFeatured = async (ev: GameEvent) => {
     const next = !ev.is_featured
     const { error } = await supabase.from('events').update({ is_featured: next } as never).eq('id', ev.id)
     if (error) { toast(error.message, 'error'); return }
     setEvents(prev => prev.map(e => e.id === ev.id ? { ...e, is_featured: next } : e))
-    toast(next ? 'เพิ่มเข้าสไลด์หน้าแรกแล้ว' : 'เอาออกจากสไลด์หน้าแรกแล้ว', 'success')
+    toast(next ? 'ดันขึ้นก่อนบนหน้าแรกแล้ว' : 'เลิกดันขึ้นก่อนแล้ว', 'success')
   }
 
   const set = (field: keyof EventForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
@@ -306,7 +306,7 @@ export function AdminEventsPage() {
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   onClick={() => toggleFeatured(ev)}
-                  title={ev.is_featured ? 'เอาออกจากสไลด์หน้าแรก' : 'เพิ่มเข้าสไลด์หน้าแรก'}
+                  title={ev.is_featured ? 'เลิกดันขึ้นก่อน' : 'ดันขึ้นก่อนบนหน้าแรก'}
                   className={`p-1 transition-colors ${ev.is_featured ? 'text-ptn-gold' : 'text-ptn-disabled hover:text-ptn-gold'}`}
                 >
                   <Star size={15} className={ev.is_featured ? 'fill-ptn-gold' : ''} />
@@ -377,10 +377,10 @@ export function AdminEventsPage() {
             previewUrl={form.banner_url || undefined}
           />
           <Textarea label="คำอธิบาย" value={form.description} onChange={set('description')} placeholder="รายละเอียดอีเวนต์..." rows={3} />
-          {/* Featured Characters — เฉพาะตู้กาชา */}
-          {GACHA_EVENT_TYPES.includes(form.event_type) && <div>
+          {/* ตู้กาชา = ทุกคนในตู้ · อีเวนต์ = ตัวเด่นที่ใช้ภาพและปุ่มบนสไลด์ใหญ่ */}
+          {form.event_type !== 'maintenance' && <div>
             <p className="text-sm font-medium text-ptn-text mb-1">ตัวละครที่แนะนำในอีเวนต์</p>
-            <p className="text-xs text-ptn-muted mb-2">แสดงเป็นรูปตัวละครเมื่อกดขยายการ์ดอีเวนต์</p>
+            <p className="text-xs text-ptn-muted mb-2">ตู้กาชา: เลือกทุกคนในตู้ ตัวเด่นแรงก์ S ก่อน · อีเวนต์: เลือกตัวเด่น 1 คน ใช้เป็นภาพและปุ่มบนสไลด์ใหญ่หน้าแรก</p>
             {form.featured_character_ids.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-2">
                 {form.featured_character_ids.map(id => {
