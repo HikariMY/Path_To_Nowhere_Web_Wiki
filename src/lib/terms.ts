@@ -42,7 +42,7 @@ const MIN_PLAIN = 4
 const SLOT = /สกิลติดตัว(?:ที่)?\s*[12]|Passive\s*[12]|อัลติเมท|โจมตีปกติ/gi
 
 /** "Mist Veil - Reforge" → "Mist Veil" */
-export const reforgeName = (n: { name: string }): string => n.name.replace(/\s+-\s+(?:Reforge|Choice)$/i, '')
+const reforgeName = (n: { name: string }): string => n.name.replace(/\s+-\s+(?:Reforge|Choice)$/i, '')
 
 const keyOf = (s: string): string => s.trim().toLowerCase()
 
@@ -71,6 +71,21 @@ function slotLabel(skill: CharacterSkill): string {
   return n ? `สกิลติดตัว ${n[0]}` : 'สกิลติดตัว'
 }
 
+type Place = Pick<TermSource, 'name' | 'slot'>
+
+// ที่อยู่ของข้อความแต่ละชนิด ต้องตรงกับที่หน้าเว็บส่งเข้ามาเป็น from
+const EXCLUSIVE_SLOT = 'Crimebrand เฉพาะตัว'
+export const skillPlace = (s: CharacterSkill): Place => ({ name: s.name, slot: slotLabel(s) })
+export const shacklePlace = (s: ShackleBreak): Place => ({ name: s.name || `Shackle ${s.stage}`, slot: `Shackle ${s.stage}` })
+export const nodePlace = (n: { name: string; slot: string }): Place => ({ name: reforgeName(n), slot: `Reforge ขั้น ${n.slot[1]}` })
+export const exclusivePlace = (name: string): Place => ({ name, slot: EXCLUSIVE_SLOT })
+export const overviewPlace = (title: string): Place => ({ name: title, slot: '' })
+
+export const placeKey = (p: Place): string => `${p.slot}|${p.name}`
+/** เอฟเฟกต์นับตามชื่อตัวเอง อย่างอื่นนับตามที่ที่มันอยู่ */
+export const entryKey = (e: TermEntry): string =>
+  e.kind === 'effect' || e.kind === 'common' ? `${e.kind}|${e.title}` : placeKey(e.source)
+
 function blocksOf(c: TermCharacter): Block[] {
   const skills = (c.skills as CharacterSkill[] | null) ?? []
   const shackles = (c.shackles as ShackleBreak[] | null) ?? []
@@ -79,18 +94,18 @@ function blocksOf(c: TermCharacter): Block[] {
   const nodes = (parseReforge(c.reforge)?.nodes ?? []).filter(n => !n.stats?.length && (n.description_th || n.description))
   return [
     ...skills.map((s): Block => ({
-      source: { name: s.name, slot: slotLabel(s), icon_url: s.icon_url, leveled: (s.levels ?? []).some(Boolean) }, kind: 'skill', sections: describeSkill(s, MAX_SKILL_LEVEL).sections,
+      source: { ...skillPlace(s), icon_url: s.icon_url, leveled: (s.levels ?? []).some(Boolean) }, kind: 'skill', sections: describeSkill(s, MAX_SKILL_LEVEL).sections,
     })),
     ...shackles.map((s): Block => ({
-      source: { name: s.name || `Shackle ${s.stage}`, slot: `Shackle ${s.stage}`, icon_url: s.icon_url }, kind: 'other', sections: splitSections(s.bonus_th || s.bonus || ''),
+      source: { ...shacklePlace(s), icon_url: s.icon_url }, kind: 'other', sections: splitSections(s.bonus_th || s.bonus || ''),
     })),
     ...nodes.map((n): Block => ({
-      source: { name: reforgeName(n), slot: `Reforge ขั้น ${n.slot[1]}`, icon_url: n.icon_url }, kind: 'node', sections: splitSections(n.description_th || n.description || ''),
+      source: { ...nodePlace(n), icon_url: n.icon_url }, kind: 'node', sections: splitSections(n.description_th || n.description || ''),
     })),
     ...(exclusive?.name && exclusive.description
-      ? [{ source: { name: exclusive.name, slot: 'Crimebrand เฉพาะตัว', icon_url: exclusive.image_url }, kind: 'other' as const, sections: splitSections(exclusive.description) }]
+      ? [{ source: { ...exclusivePlace(exclusive.name), icon_url: exclusive.image_url }, kind: 'other' as const, sections: splitSections(exclusive.description) }]
       : []),
-    ...overview.map((o): Block => ({ source: { name: o.title, slot: '' }, kind: 'other', sections: splitSections(o.content ?? '') })),
+    ...overview.map((o): Block => ({ source: overviewPlace(o.title), kind: 'other', sections: splitSections(o.content ?? '') })),
   ]
 }
 

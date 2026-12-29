@@ -3,7 +3,7 @@ import { JOB_CLASS_LABEL } from '../../lib/constants'
 import { COST_CAP, COST_LEAP_BONUS, STAGE_COST_CAPS, STAGE_ORBS, type ExAnchorOption } from '../../lib/reforge'
 import type { ReforgeData, ReforgeStat } from '../../types/models'
 import { RichText } from '../character/RichText'
-import { reforgeName } from '../../lib/terms'
+import { nodePlace, placeKey } from '../../lib/terms'
 import type { ReforgeSelection } from './ReforgeTree'
 import { ROMAN, anchorLabel, formatStat, nodeTitle, statLabel } from './reforgeStyle'
 
@@ -57,7 +57,7 @@ function NodeDetail({ data, activeIds, onSelect, onToggle, node }: PanelProps & 
       </div>
       {stats.length > 0
         ? <Rows rows={statRows(stats)} />
-        : <p className="rf-text"><RichText text={node.description_th || node.description || 'ยังไม่มีคำอธิบาย'} from={reforgeName(node)} /></p>}
+        : <p className="rf-text"><RichText text={node.description_th || node.description || 'ยังไม่มีคำอธิบาย'} from={placeKey(nodePlace(node))} /></p>}
       {rival && (
         <p className="cf-soft">
           เลือกได้อย่างเดียวระหว่างโหนดนี้กับ{' '}

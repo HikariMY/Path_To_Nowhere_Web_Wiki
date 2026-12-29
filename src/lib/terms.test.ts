@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildTermIndex, linkText } from './terms'
+import { buildTermIndex, entryKey, linkText, nodePlace, placeKey, skillPlace } from './terms'
 
 const character = {
   name: 'Daffodil',
@@ -39,6 +39,14 @@ describe('หาที่มาของชื่อ', () => {
     expect(buildTermIndex({ ...character, name: 'Hestia', skills }, ['Burn']).find('Burn')?.entry).toMatchObject({ kind: 'effect', title: 'Burn - Hestia' })
   })
   it('ไม่รู้จัก = null', () => expect(index.find('Nothing')).toBeNull())
+})
+
+describe('รู้ว่าลิงก์พากลับมาที่เดิมหรือไม่', () => {
+  const bone = index.find('โจมตีปกติ')?.entry
+  it('สกิลเดียวกัน = ที่เดิม', () => expect(bone && entryKey(bone)).toBe(placeKey(skillPlace({ name: 'Bone', tags: ['โจมตีปกติ'], order: 1, description: '' } as never))))
+  it('โหนด Reforge ชื่อเดียวกับสกิล = คนละที่', () => {
+    expect(bone && entryKey(bone)).not.toBe(placeKey(nodePlace({ name: 'Bone - Reforge', slot: 's1-top-a' })))
+  })
 })
 
 describe('ลิงก์ชื่อที่ไม่มีวงเล็บเหลี่ยม', () => {
