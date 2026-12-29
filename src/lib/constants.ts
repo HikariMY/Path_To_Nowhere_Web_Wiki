@@ -145,16 +145,6 @@ export const EVENT_TYPE_COLORS: Record<string, string> = {
   collab:  'bg-purple-500/20 text-purple-400 border-purple-500/30',
 }
 
-export const FORUM_CATEGORY_ICONS: Record<string, string> = {
-  general:    'MessageSquare',
-  strategy:   'Swords',
-  characters: 'Users',
-  events:     'Calendar',
-  media:      'Image',
-  bug:        'Bug',
-  trade:      'ArrowLeftRight',
-}
-
 export const TIER_COLORS = [
   { label: 'SS', color: '#FF4444' },
   { label: 'S',  color: '#FFD700' },

@@ -71,7 +71,7 @@ export function CharacterGuidesSection({ characterName, initialSource = 'web', .
             : (
               <Card className="p-6 text-center">
                 <p className="text-ptn-text">ยังไม่มีสรุปไกด์จากผู้เล่นจีนสำหรับ {characterName}</p>
-                <p className="mt-1 text-xs text-ptn-muted">ทีมงานสรุปด้วยคำของเราเองพร้อมเครดิตและลิงก์ต้นฉบับ ถ้าเจอไกด์จีนที่น่าสนใจ แจ้งทีมงานได้ที่ฟอรัม</p>
+                <p className="mt-1 text-xs text-ptn-muted">ทีมงานสรุปด้วยคำของเราเองพร้อมเครดิตและลิงก์ต้นฉบับ</p>
               </Card>
             )}
           <p className="text-xs text-ptn-disabled">

@@ -74,7 +74,7 @@ export function RegisterPage() {
             </div>
           </div>
           <h1 className="font-heading text-2xl font-bold text-ptn-text">สมัครสมาชิก</h1>
-          <p className="mt-1 text-sm text-ptn-muted">เข้าร่วมชุมชน PTN Wiki TH</p>
+          <p className="mt-1 text-sm text-ptn-muted">สร้างบัญชี Project Duck</p>
         </div>
 
         <div className="rounded-xl border border-ptn-border bg-ptn-surface p-6 shadow-ptn-card">

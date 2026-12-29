@@ -19,7 +19,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
 export function ForumPostPage() {
-  const { categorySlug, postId } = useParams<{ categorySlug: string; postId: string }>()
+  const { postId } = useParams<{ postId: string }>()
   const { user, profile, isModerator } = useAuth()
   const navigate = useNavigate()
   const { toast } = useToast()
@@ -109,7 +109,7 @@ export function ForumPostPage() {
     const { error } = await supabase.from('forum_posts').delete().eq('id', postId)
     if (error) { toast('ลบไม่สำเร็จ: ' + error.message, 'error'); return }
     toast('ลบกระทู้สำเร็จ', 'success')
-    navigate(`/forum/${categorySlug}`)
+    navigate('/admin/posts')
   }
 
   const handleDeleteReply = async (replyId: string) => {
@@ -123,14 +123,14 @@ export function ForumPostPage() {
   if (loading) return <PageLoader />
   if (!post) return (
     <div className="text-center py-20 text-ptn-muted">
-      ไม่พบกระทู้นี้ <Link to={`/forum/${categorySlug}`} className="text-ptn-cyan hover:underline ml-2">กลับ</Link>
+      ไม่พบกระทู้นี้ <Link to="/admin/posts" className="text-ptn-cyan hover:underline ml-2">กลับ</Link>
     </div>
   )
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <Link to={`/forum/${categorySlug}`} className="flex items-center gap-1.5 text-sm text-ptn-muted hover:text-ptn-text mb-6 w-fit">
-        <ChevronLeft size={16} /> กลับไปหมวดหมู่
+      <Link to="/admin/posts" className="flex items-center gap-1.5 text-sm text-ptn-muted hover:text-ptn-text mb-6 w-fit">
+        <ChevronLeft size={16} /> กลับไปจัดการโพสต์
       </Link>
 
       {/* Post */}

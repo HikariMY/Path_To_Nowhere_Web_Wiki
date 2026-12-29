@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
 import { AuthProvider } from './contexts/AuthContext'
 import { ToastProvider } from './components/ui/Toast'
 import { ThemeProvider } from './contexts/ThemeContext'
@@ -21,10 +21,7 @@ import { TierListCreatePage } from './pages/tier-lists/TierListCreatePage'
 import { TeamsPage } from './pages/teams/TeamsPage'
 import { TeamDetailPage } from './pages/teams/TeamDetailPage'
 import { TeamEditorPage } from './pages/teams/TeamEditorPage'
-import { ForumPage } from './pages/forum/ForumPage'
-import { ForumCategoryPage } from './pages/forum/ForumCategoryPage'
-import { ForumPostPage } from './pages/forum/ForumPostPage'
-import { ForumCreatePostPage } from './pages/forum/ForumCreatePostPage'
+import { ForumPostGate } from './pages/forum/ForumPostGate'
 import { ProfilePage } from './pages/profile/ProfilePage'
 import { SettingsPage } from './pages/profile/SettingsPage'
 import { GameInfoPage } from './pages/GameInfoPage'
@@ -101,16 +98,9 @@ export default function App() {
                 <ProtectedRoute><TeamEditorPage /></ProtectedRoute>
               } />
 
-              {/* Forum */}
-              <Route path="forum" element={<ForumPage />} />
-              <Route path="forum/:categorySlug" element={<ForumCategoryPage />} />
-              <Route path="forum/:categorySlug/new" element={
-                <ProtectedRoute><ForumCreatePostPage /></ProtectedRoute>
-              } />
-              <Route path="forum/:categorySlug/:postId" element={<ForumPostPage />} />
-              <Route path="forum/new" element={
-                <ProtectedRoute><ForumCreatePostPage /></ProtectedRoute>
-              } />
+              {/* ฟอรัมปิดแล้ว — ลิงก์เก่าพากลับหน้าแรก เหลือหน้ากระทู้ให้แอดมินเปิดจากหลังบ้าน */}
+              <Route path="forum/:categorySlug/:postId" element={<ForumPostGate />} />
+              <Route path="forum/*" element={<Navigate to="/" replace />} />
 
               {/* Profile */}
               <Route path="profile/:username" element={<ProfilePage />} />

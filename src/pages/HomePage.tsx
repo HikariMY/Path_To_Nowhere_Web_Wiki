@@ -1,6 +1,6 @@
 import { useEffect, useState, Fragment } from 'react'
 import { Link } from 'react-router-dom'
-import { Calendar, Users, BarChart3, MessageSquare, ChevronRight, Clock, ChevronDown } from 'lucide-react'
+import { Calendar, Users, BarChart3, Gem, ChevronRight, Clock, ChevronDown } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import type { GameEvent } from '../types'
 import { HeroCarousel } from '../components/events/HeroCarousel'
@@ -16,7 +16,7 @@ type CharOption = { id: string; name: string; portrait_url: string | null; slug:
 interface Stats {
   characters: number
   events: number
-  posts: number
+  crimebrands: number
   tierLists: number
 }
 
@@ -53,7 +53,7 @@ function ShowMoreEvents({ total, expanded, onToggle }: {
 export function HomePage() {
   const [events, setEvents] = useState<GameEvent[]>([])
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
-  const [stats, setStats] = useState<Stats>({ characters: 0, events: 0, posts: 0, tierLists: 0 })
+  const [stats, setStats] = useState<Stats>({ characters: 0, events: 0, crimebrands: 0, tierLists: 0 })
   const [loading, setLoading] = useState(true)
   const [eventsFailed, setEventsFailed] = useState(false)
   const [showAllActive, setShowAllActive] = useState(false)
@@ -62,10 +62,10 @@ export function HomePage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [eventsRes, charsRes, postsRes, tiersRes, announcementsRes] = await Promise.all([
+        const [eventsRes, charsRes, crimebrandsRes, tiersRes, announcementsRes] = await Promise.all([
           supabase.from('events').select('*').eq('is_active', true).order('end_date'),
           supabase.from('characters').select('id', { count: 'exact', head: true }),
-          supabase.from('forum_posts').select('id', { count: 'exact', head: true }).eq('is_deleted', false),
+          supabase.from('crimebrands').select('id', { count: 'exact', head: true }),
           supabase.from('tier_lists').select('id', { count: 'exact', head: true }).eq('is_public', true),
           supabase.from('announcements').select('id, content').eq('is_active', true).order('sort_order').order('created_at'),
         ])
@@ -78,7 +78,7 @@ export function HomePage() {
         setStats({
           characters: charsRes.count || 0,
           events: eventsRes.data?.length ?? 0,
-          posts: postsRes.count || 0,
+          crimebrands: crimebrandsRes.count || 0,
           tierLists: tiersRes.count || 0,
         })
       } catch (error) {
@@ -122,7 +122,7 @@ export function HomePage() {
             {[
               { label: 'ตัวละครทั้งหมด', value: stats.characters || '40+', icon: Users, color: 'text-ptn-cyan' },
               { label: 'อีเวนต์ที่ใช้งาน', value: stats.events || activeEvents.length, icon: Calendar, color: 'text-ptn-gold' },
-              { label: 'กระทู้ในฟอรัม', value: stats.posts || '0', icon: MessageSquare, color: 'text-green-400' },
+              { label: 'Crimebrands', value: stats.crimebrands || '0', icon: Gem, color: 'text-green-400' },
               { label: 'เทียร์ลิสต์ชุมชน', value: stats.tierLists || '0', icon: BarChart3, color: 'text-ptn-purple' },
             ].map(({ label, value, icon: Icon, color }) => (
               <div key={label} className="flex items-center gap-3">
@@ -194,7 +194,7 @@ export function HomePage() {
             {[
               { to: '/characters', label: 'ฐานข้อมูลตัวละคร', desc: 'ข้อมูลตัวละครทั้งหมด', icon: Users, color: 'text-ptn-cyan' },
               { to: '/tier-lists', label: 'เทียร์ลิสต์', desc: 'จัดอันดับตัวละครโดยชุมชน', icon: BarChart3, color: 'text-ptn-gold' },
-              { to: '/forum', label: 'ฟอรัมชุมชน', desc: 'พูดคุยและแชร์ข้อมูล', icon: MessageSquare, color: 'text-green-400' },
+              { to: '/crimebrands', label: 'Crimebrands', desc: 'เอฟเฟกต์และชุด Crimebrand ทั้งหมด', icon: Gem, color: 'text-green-400' },
             ].map(({ to, label, desc, icon: Icon, color }) => (
               <Link key={to} to={to}>
                 <Card hover className="slash-panel p-4 flex items-center gap-3">
@@ -235,12 +235,12 @@ export function HomePage() {
           <h2 data-ghost="About" className="slash-ghost font-heading text-xl font-bold text-ptn-text mb-3">เกี่ยวกับ Project Duck</h2>
           <div className="max-w-3xl space-y-2 text-sm leading-relaxed text-ptn-muted">
             <p>
-              Project Duck คือวิกิและเว็บไซต์ชุมชนภาษาไทยสำหรับแฟนเกม Path to Nowhere
-              รวบรวมข้อมูลตัวละคร สกิล Crimebrand และอีเวนต์ในเกม พร้อมเทียร์ลิสต์และฟอรัมให้ผู้เล่นพูดคุยแลกเปลี่ยนกัน
+              Project Duck คือวิกิและฐานข้อมูลภาษาไทยสำหรับแฟนเกม Path to Nowhere
+              รวบรวมข้อมูลตัวละคร สกิล Crimebrand และอีเวนต์ในเกม พร้อมเทียร์ลิสต์และทีมจัดเอง
               การเข้าสู่ระบบด้วยอีเมล Discord หรือ Google ใช้เพื่อระบุตัวตนเวลาโพสต์และแสดงโปรไฟล์เท่านั้น
             </p>
             <p lang="en">
-              Project Duck is a Thai fan-made wiki and community website for Path to Nowhere.
+              Project Duck is a Thai fan-made wiki and character database for Path to Nowhere.
               Signing in is only used to identify you when you post and to show your profile.
             </p>
             <p>

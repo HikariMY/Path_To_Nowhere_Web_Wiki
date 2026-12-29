@@ -106,7 +106,7 @@ export function SettingsPage() {
             placeholder={profile.username}
             maxLength={32}
           />
-          <p className="text-xs text-ptn-muted mt-1">ชื่อที่แสดงในกระทู้และความคิดเห็น ถ้าไม่กรอกจะใช้ชื่อผู้ใช้แทน</p>
+          <p className="text-xs text-ptn-muted mt-1">ชื่อที่แสดงในโปรไฟล์และความคิดเห็น ถ้าไม่กรอกจะใช้ชื่อผู้ใช้แทน</p>
         </div>
 
         {/* Email (readonly) */}
