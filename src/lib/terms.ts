@@ -90,11 +90,19 @@ function maniaName(content: string): string | null {
 export const overviewPlace = (o: OverviewCard): Place =>
   o.title === MANIA ? { name: maniaName(o.content ?? '') ?? MANIA, slot: MANIA } : { name: o.title, slot: '' }
 
-/** เนื้อหาการ์ดสำหรับทำดัชนี ตัดบรรทัดชื่อ และอ่าน "[ชื่อ]" ที่อยู่บรรทัดเดี่ยวเป็นหัวข้อคำอธิบาย */
+/** "[ชื่อ]" ที่อยู่บรรทัดเดี่ยวเป็นหัวข้อของคำอธิบายบรรทัดถัดไป */
+const withHeadings = (text: string): string => text.replace(/\r/g, '').replace(/^\[([^\]\n]+)\][ \t]*\n(?=\S)/gm, '[$1]: ')
+
+function skillSections(s: CharacterSkill): SkillSection[] {
+  const readable = { ...s, description: withHeadings(s.description ?? ''), levels: s.levels?.map(l => withHeadings(l ?? '')) }
+  return describeSkill(readable, MAX_SKILL_LEVEL).sections
+}
+
+/** เนื้อหาการ์ดสำหรับทำดัชนี ตัดบรรทัดชื่อออก */
 function overviewSections(o: OverviewCard): SkillSection[] {
   const content = (o.content ?? '').replace(/\r/g, '').trim()
   const text = o.title === MANIA && maniaName(content) ? content.slice(content.indexOf('\n') + 1) : content
-  return splitSections(text.replace(/^\[([^\]\n]+)\][ \t]*\n(?=\S)/gm, '[$1]: '))
+  return splitSections(withHeadings(text))
 }
 
 export const placeKey = (p: Place): string => `${p.slot}|${p.name}`
@@ -110,10 +118,10 @@ function blocksOf(c: TermCharacter): Block[] {
   const nodes = (parseReforge(c.reforge)?.nodes ?? []).filter(n => !n.stats?.length && (n.description_th || n.description))
   return [
     ...skills.map((s): Block => ({
-      source: { ...skillPlace(s), icon_url: s.icon_url, leveled: (s.levels ?? []).some(Boolean) }, kind: 'skill', sections: describeSkill(s, MAX_SKILL_LEVEL).sections,
+      source: { ...skillPlace(s), icon_url: s.icon_url, leveled: (s.levels ?? []).some(Boolean) }, kind: 'skill', sections: skillSections(s),
     })),
     ...shackles.map((s): Block => ({
-      source: { ...shacklePlace(s), icon_url: s.icon_url }, kind: 'other', sections: splitSections(s.bonus_th || s.bonus || ''),
+      source: { ...shacklePlace(s), icon_url: s.icon_url }, kind: 'other', sections: splitSections(withHeadings(s.bonus_th || s.bonus || '')),
     })),
     ...nodes.map((n): Block => ({
       source: { ...nodePlace(n), icon_url: n.icon_url }, kind: 'node', sections: splitSections(n.description_th || n.description || ''),
@@ -173,8 +181,9 @@ function entriesOf(blocks: readonly Block[], owner: string): Map<string, TermEnt
   const suffix = ` - ${owner}`
   const all = new Map<string, TermEntry>()
   addEffects(all, blocks)
-  for (const e of all.values()) if (e.title.endsWith(suffix)) setOnce(map, e.title.slice(0, -suffix.length), e)
   for (const e of all.values()) setOnce(map, e.title, e)
+  // ชื่อเต็มมาก่อนชื่อย่อ ความหมายทั่วไปที่เขียนไว้เองจึงไม่ถูกบัง
+  for (const e of all.values()) if (e.title.endsWith(suffix)) setOnce(map, e.title.slice(0, -suffix.length), e)
   // ชื่อสกิลมาก่อน Shackle กับ Crimebrand แล้วค่อยโหนด Reforge ที่มักใช้ชื่อเดียวกับสิ่งที่มันเสริม
   const named = [...blocks.filter(b => b.kind === 'skill'), ...blocks.filter(b => b.kind === 'other' && b.source.slot), ...blocks.filter(b => b.kind === 'node')]
   for (const b of named) setOnce(map, b.source.name, blockEntry(b))
