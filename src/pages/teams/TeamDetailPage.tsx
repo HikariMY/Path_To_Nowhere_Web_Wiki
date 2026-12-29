@@ -18,13 +18,13 @@ import type { TeamRow } from '../../types/database.types'
 
 type TeamView = Omit<TeamRow, 'members'> & {
   members: TeamMember[]
-  author: Pick<Profile, 'username' | 'display_name' | 'avatar_url'> | null
+  author: Pick<Profile, 'username' | 'display_name' | 'avatar_url' | 'role'> | null
 }
 
 /** หน้าดูทีม — ลิงก์นี้ใช้แชร์ */
 export function TeamDetailPage() {
   const { id } = useParams<{ id: string }>()
-  const { user, isAdmin } = useAuth()
+  const { user, isAdmin, loading: authLoading } = useAuth()
   const { toast } = useToast()
   const navigate = useNavigate()
   const { catalog, failed, retry } = useTeamCatalog()
@@ -32,7 +32,7 @@ export function TeamDetailPage() {
 
   useEffect(() => {
     let active = true
-    supabase.from('teams').select('*, author:profiles(username, display_name, avatar_url)').eq('id', id!).maybeSingle()
+    supabase.from('teams').select('*, author:profiles(username, display_name, avatar_url, role)').eq('id', id!).maybeSingle()
       .then(({ data }) => {
         if (!active) return
         if (!data) { setTeam('missing'); return }
@@ -42,10 +42,12 @@ export function TeamDetailPage() {
     return () => { active = false }
   }, [id])
 
-  if (team === 'missing') {
+  if (authLoading) return <PageLoader />
+  // ทีมที่สมาชิกเคยจัดไว้ปิดแล้ว — เหลือให้แอดมินดู
+  if (team === 'missing' || (team && !isAdmin && team.author?.role !== 'admin')) {
     return (
       <div className="py-20 text-center text-ptn-muted">
-        ไม่พบทีมนี้ (อาจถูกลบ หรือเจ้าของตั้งเป็นส่วนตัว)
+        ไม่พบทีมนี้ (อาจถูกลบหรือปิดไปแล้ว)
         <div className="mt-3"><Link to="/teams" className="text-ptn-cyan hover:underline">ดูทีมทั้งหมด</Link></div>
       </div>
     )
@@ -60,7 +62,7 @@ export function TeamDetailPage() {
   }
   if (!team || !catalog) return <PageLoader />
 
-  const isOwner = user?.id === team.author_id
+  const isOwner = isAdmin && user?.id === team.author_id
 
   const handleShare = async () => {
     const url = window.location.href
@@ -97,10 +99,10 @@ export function TeamDetailPage() {
             </h1>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ptn-muted">
               {team.author && (
-                <Link to={`/profile/${team.author.username}`} className="flex items-center gap-1.5 hover:text-ptn-text">
+                <span className="flex items-center gap-1.5">
                   <Avatar src={team.author.avatar_url} username={team.author.username} size="sm" />
                   {team.author.display_name || team.author.username}
-                </Link>
+                </span>
               )}
               <span>· อัปเดต {formatRelativeTime(team.updated_at)}</span>
             </div>
@@ -112,7 +114,7 @@ export function TeamDetailPage() {
             {isOwner && (
               <Link to={`/teams/${team.id}/edit`}><Button size="sm" variant="ghost"><Edit2 size={13} /> แก้ไข</Button></Link>
             )}
-            {(isOwner || isAdmin) && (
+            {isAdmin && (
               <Button size="sm" variant="danger" onClick={handleDelete}><Trash2 size={13} /> ลบ</Button>
             )}
           </div>

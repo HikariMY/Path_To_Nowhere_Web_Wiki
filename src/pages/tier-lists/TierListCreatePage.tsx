@@ -34,7 +34,7 @@ export function TierListCreatePage() {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [patchVersion, setPatchVersion] = useState('')
-  const [isOfficial, setIsOfficial] = useState(false)
+  const [isOfficial, setIsOfficial] = useState(true)
   const [tiers, setTiers] = useState<TierRow[]>(
     TIER_COLORS.map(t => ({ label: t.label, color: t.color, character_ids: [] }))
   )

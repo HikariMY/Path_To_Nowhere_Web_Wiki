@@ -14,12 +14,11 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../components/ui/Toast'
 import { formatRelativeTime, formatDate } from '../../lib/utils'
 import { describeWriteError } from '../../lib/moderation'
-import { ReportButton } from '../../components/moderation/ReportButton'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
 export function ForumPostPage() {
-  const { categorySlug, postId } = useParams<{ categorySlug: string; postId: string }>()
+  const { postId } = useParams<{ postId: string }>()
   const { user, profile, isModerator } = useAuth()
   const navigate = useNavigate()
   const { toast } = useToast()
@@ -109,7 +108,7 @@ export function ForumPostPage() {
     const { error } = await supabase.from('forum_posts').delete().eq('id', postId)
     if (error) { toast('ลบไม่สำเร็จ: ' + error.message, 'error'); return }
     toast('ลบกระทู้สำเร็จ', 'success')
-    navigate(`/forum/${categorySlug}`)
+    navigate('/admin/posts')
   }
 
   const handleDeleteReply = async (replyId: string) => {
@@ -123,28 +122,26 @@ export function ForumPostPage() {
   if (loading) return <PageLoader />
   if (!post) return (
     <div className="text-center py-20 text-ptn-muted">
-      ไม่พบกระทู้นี้ <Link to={`/forum/${categorySlug}`} className="text-ptn-cyan hover:underline ml-2">กลับ</Link>
+      ไม่พบกระทู้นี้ <Link to="/admin/posts" className="text-ptn-cyan hover:underline ml-2">กลับ</Link>
     </div>
   )
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <Link to={`/forum/${categorySlug}`} className="flex items-center gap-1.5 text-sm text-ptn-muted hover:text-ptn-text mb-6 w-fit">
-        <ChevronLeft size={16} /> กลับไปหมวดหมู่
+      <Link to="/admin/posts" className="flex items-center gap-1.5 text-sm text-ptn-muted hover:text-ptn-text mb-6 w-fit">
+        <ChevronLeft size={16} /> กลับไปจัดการโพสต์
       </Link>
 
       {/* Post */}
       <Card className="p-5 mb-4">
         <h1 className="font-heading text-xl font-bold text-ptn-text mb-4">{post.title}</h1>
         <div className="flex items-center gap-3 mb-4 pb-4 border-b border-ptn-border">
-          <Link to={`/profile/${post.author.username}`}>
-            <Avatar src={post.author.avatar_url} username={post.author.username} size="md" />
-          </Link>
+          <Avatar src={post.author.avatar_url} username={post.author.username} size="md" />
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <Link to={`/profile/${post.author.username}`} className="font-medium text-ptn-text text-sm hover:text-ptn-cyan">
+              <span className="font-medium text-ptn-text text-sm">
                 {post.author.display_name || post.author.username}
-              </Link>
+              </span>
               <Badge variant="role" value={post.author.role} />
             </div>
             <div className="flex items-center gap-2 text-xs text-ptn-muted mt-0.5">
@@ -153,7 +150,6 @@ export function ForumPostPage() {
               <span className="flex items-center gap-1"><Eye size={11} />{post.views} ครั้ง</span>
             </div>
           </div>
-          <ReportButton targetType="forum_post" targetId={post.id} authorId={post.author_id} className="shrink-0" />
           {(user?.id === post.author_id || isModerator) && (
             <button
               onClick={handleDeletePost}
@@ -192,22 +188,19 @@ export function ForumPostPage() {
               <Card key={reply.id} className="p-4">
                 <div className="flex gap-3">
                   <div className="shrink-0">
-                    <Link to={`/profile/${reply.author.username}`}>
-                      <Avatar src={reply.author.avatar_url} username={reply.author.username} size="md" />
-                    </Link>
+                    <Avatar src={reply.author.avatar_url} username={reply.author.username} size="md" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <Link to={`/profile/${reply.author.username}`} className="font-medium text-sm text-ptn-text hover:text-ptn-cyan">
+                        <span className="font-medium text-sm text-ptn-text">
                           {reply.author.display_name || reply.author.username}
-                        </Link>
+                        </span>
                         <Badge variant="role" value={reply.author.role} />
                         <span className="text-xs text-ptn-disabled">#{i + 1}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-xs text-ptn-muted">{formatRelativeTime(reply.created_at)}</span>
-                        <ReportButton targetType="forum_reply" targetId={reply.id} authorId={reply.author_id} />
                         {(user?.id === reply.author_id || isModerator) && (
                           <button
                             onClick={() => handleDeleteReply(reply.id)}

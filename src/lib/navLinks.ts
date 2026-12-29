@@ -15,5 +15,4 @@ export const NAV_LINKS: readonly NavLinkItem[] = [
   { to: '/modes',       label: 'ไกด์โหมด',   en: 'Mode Guides', exact: false },
   { to: '/tier-lists',  label: 'เทียร์ลิสต์', en: 'Tier Lists',  exact: false },
   { to: '/teams',       label: 'ทีม',        en: 'Teams',       exact: false },
-  { to: '/forum',       label: 'ฟอรัม',       en: 'Forum',       exact: false },
 ]

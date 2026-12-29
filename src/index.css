@@ -81,7 +81,7 @@ body::before {
   box-shadow: 0 0 14px #FF2B42;
 }
 
-/* ปุ่มทรงสี่เหลี่ยมด้านขนาน (เช่น สมัครสมาชิก) */
+/* ปุ่มทรงสี่เหลี่ยมด้านขนาน  */
 .btn-slash {
   border-radius: 0 !important;
   clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);

@@ -1,7 +1,7 @@
 # Project Duck — Path to Nowhere Wiki (ไทย)
 
 วิกิภาษาไทยของเกม **Path to Nowhere** — ฐานข้อมูลตัวละคร, Crimebrands, อีเวนต์,
-เทียร์ลิสต์ และฟอรัมชุมชน พร้อมหลังบ้านสำหรับแอดมินแก้ข้อมูลได้ทั้งหมดโดยไม่ต้องแตะโค้ด
+และเทียร์ลิสต์ พร้อมหลังบ้านสำหรับแอดมินแก้ข้อมูลได้ทั้งหมดโดยไม่ต้องแตะโค้ด
 
 ## Stack
 
@@ -33,7 +33,7 @@ VITE_SUPABASE_ANON_KEY=<anon key>
 1. สร้างโปรเจกต์ใหม่ใน Supabase
 2. SQL Editor → รัน [`supabase_schema.sql`](supabase_schema.sql) ทั้งไฟล์ (ตาราง + RLS + seed หมวดฟอรัม)
 3. Storage → สร้าง bucket แบบ **public** 4 อัน: `avatars`, `characters`, `events`, `forum`
-4. สมัครสมาชิกบนเว็บ แล้วเลื่อนขั้นตัวเองเป็นแอดมิน:
+4. สร้างบัญชีใน Supabase Dashboard (Authentication → Users) เพราะหน้าเว็บปิดรับสมัครแล้ว จากนั้นเลื่อนขั้นตัวเองเป็นแอดมิน:
    ```sql
    update public.profiles set role = 'admin' where username = 'your_username';
    ```
@@ -65,12 +65,12 @@ src/
 ├── lib/            supabase client, constants (label/สี/ไอคอนทั้งเกม), abilityTags, utils
 ├── pages/
 │   ├── admin/      หลังบ้าน 12 หน้า
-│   ├── auth/       login / register
+│   ├── auth/       login (แอดมินเท่านั้น)
 │   ├── characters/ รายการ + หน้ารายละเอียด (แท็บ ข้อมูล/สกิล/Shackles/เรื่องราว)
 │   ├── crimebrands/
-│   ├── forum/      หมวด → กระทู้ → ตอบกลับ
-│   ├── profile/
-│   └── tier-lists/ สร้าง/แก้ไขแบบ drag-and-drop + โหวต
+│   ├── forum/      หน้ากระทู้เก่า (แอดมินเท่านั้น ฟอรัมปิดแล้ว)
+│   ├── profile/    ตั้งค่าบัญชีแอดมิน
+│   └── tier-lists/ สร้าง/แก้ไขแบบ drag-and-drop (แอดมินเท่านั้น)
 └── types/          database.types.ts (โครง DB), models.ts (โครง JSONB + type ที่ join แล้ว)
 ```
 

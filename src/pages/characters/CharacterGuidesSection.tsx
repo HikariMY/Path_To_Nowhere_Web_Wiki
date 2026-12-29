@@ -12,7 +12,7 @@ import { OfficialTierRank } from '../../components/tier-lists/OfficialTierRank'
 type Source = 'web' | 'cn'
 
 /**
- * แท็บไกด์ของทุกตัวละคร: สลับระหว่าง "ไกด์จากผู้เล่นในเว็บ" (ระบบไกด์เดิม) กับ "ข้อมูลจากผู้เล่นจีน"
+ * แท็บไกด์ของทุกตัวละคร: สลับระหว่าง "ไกด์จากทีมงาน" (ระบบไกด์เดิม) กับ "ข้อมูลจากผู้เล่นจีน"
  * ไกด์เดิมเปิดค้างไว้ตลอด (ซ่อนตอนดูฝั่งจีน) ร่างที่พิมพ์ค้างจะได้ไม่หาย
  */
 export function CharacterGuidesSection({ characterName, initialSource = 'web', ...guidesProps }: ComponentProps<typeof CharacterGuidesTab> & {
@@ -54,7 +54,7 @@ export function CharacterGuidesSection({ characterName, initialSource = 'web', .
   return (
     <div className="space-y-4">
       <div role="tablist" aria-label="แหล่งไกด์" className="flex gap-1 rounded-lg border border-ptn-border bg-ptn-surface p-1 sm:w-fit">
-        {tab('web', 'ไกด์จากผู้เล่นในเว็บ', Users, webCount)}
+        {tab('web', 'ไกด์จากทีมงาน', Users, webCount)}
         {tab('cn', 'ข้อมูลจากผู้เล่นจีน', Globe2, cnGuides ? cnGuides.length : null)}
       </div>
 
@@ -71,7 +71,7 @@ export function CharacterGuidesSection({ characterName, initialSource = 'web', .
             : (
               <Card className="p-6 text-center">
                 <p className="text-ptn-text">ยังไม่มีสรุปไกด์จากผู้เล่นจีนสำหรับ {characterName}</p>
-                <p className="mt-1 text-xs text-ptn-muted">ทีมงานสรุปด้วยคำของเราเองพร้อมเครดิตและลิงก์ต้นฉบับ ถ้าเจอไกด์จีนที่น่าสนใจ แจ้งทีมงานได้ที่ฟอรัม</p>
+                <p className="mt-1 text-xs text-ptn-muted">ทีมงานสรุปด้วยคำของเราเองพร้อมเครดิตและลิงก์ต้นฉบับ</p>
               </Card>
             )}
           <p className="text-xs text-ptn-disabled">

@@ -16,13 +16,13 @@ export function Footer() {
             <Link to="/" className="hover:text-ptn-text transition-colors">หน้าแรก</Link>
             <Link to="/characters" className="hover:text-ptn-text transition-colors">ตัวละคร</Link>
             <Link to="/tier-lists" className="hover:text-ptn-text transition-colors">เทียร์ลิสต์</Link>
-            <Link to="/forum" className="hover:text-ptn-text transition-colors">ฟอรัม</Link>
+            <Link to="/crimebrands" className="hover:text-ptn-text transition-colors">Crimebrands</Link>
             <Link to="/privacy" className="hover:text-ptn-text transition-colors">นโยบายความเป็นส่วนตัว</Link>
             <Link to="/credits" className="hover:text-ptn-text transition-colors">เครดิต</Link>
           </div>
 
           <p className="text-xs text-ptn-disabled text-center">
-            © 2025 Project Duck — Community Website ไม่เกี่ยวข้องกับ AISNO
+            © 2025 Project Duck — เว็บไซต์โดยแฟนเกม ไม่เกี่ยวข้องกับ AISNO
           </p>
         </div>
       </div>

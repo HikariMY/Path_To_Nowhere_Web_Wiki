@@ -24,14 +24,16 @@ interface TeamListItem {
   author: { username: string; display_name: string | null } | null
 }
 
-async function loadTeams(mineOf: string | null): Promise<{ teams: TeamListItem[]; portraits: Map<string, Portrait> }> {
+async function loadTeams(mineOf: string | null, includeMembers: boolean): Promise<{ teams: TeamListItem[]; portraits: Map<string, Portrait> }> {
   const base = supabase
     .from('teams')
-    .select('id, title, is_public, updated_at, members, author:profiles(username, display_name)')
+    .select('id, title, is_public, updated_at, members, author:profiles!inner(username, display_name, role)')
     .order('updated_at', { ascending: false })
     .limit(LIST_LIMIT)
   const [teamsRes, charsRes] = await Promise.all([
-    mineOf ? base.eq('author_id', mineOf) : base.eq('is_public', true),
+    mineOf ? base.eq('author_id', mineOf)
+      : includeMembers ? base.eq('is_public', true)
+      : base.eq('is_public', true).eq('author.role', 'admin'),
     supabase.from('characters').select('id, name, portrait_url, rarity'),
   ])
   if (teamsRes.error) throw teamsRes.error
@@ -46,9 +48,9 @@ async function loadTeams(mineOf: string | null): Promise<{ teams: TeamListItem[]
   }
 }
 
-/** รวมทีมที่ผู้เล่นจัดไว้ — ทีมสาธารณะล่าสุด หรือเฉพาะทีมของตัวเอง (รวมทีมส่วนตัว) */
+/** ทีมที่ทีมงานจัดไว้ — แอดมินเห็นทีมเก่าของสมาชิกด้วย และกรองเฉพาะของตัวเองได้ (รวมทีมส่วนตัว) */
 export function TeamsPage() {
-  const { user } = useAuth()
+  const { user, isAdmin } = useAuth()
   const [mineOnly, setMineOnly] = useState(false)
   const [state, setState] = useState<Awaited<ReturnType<typeof loadTeams>> | null>(null)
   const [failed, setFailed] = useState(false)
@@ -57,11 +59,11 @@ export function TeamsPage() {
 
   useEffect(() => {
     let active = true
-    loadTeams(mineOf)
+    loadTeams(mineOf, isAdmin)
       .then(data => { if (active) { setState(data); setFailed(false) } })
       .catch(() => { if (active) setFailed(true) })
     return () => { active = false }
-  }, [mineOf, reloadKey])
+  }, [mineOf, isAdmin, reloadKey])
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
@@ -70,16 +72,16 @@ export function TeamsPage() {
           <h1 className="flex items-center gap-2 font-heading text-2xl font-bold text-ptn-text">
             <Users size={22} className="text-ptn-cyan" /> ทีม
           </h1>
-          <p className="text-sm text-ptn-muted">จัดทีม 6 ตัว เลือก Crimebrand แล้วแชร์ให้เพื่อนดู</p>
+          <p className="text-sm text-ptn-muted">ตัวอย่างการจัดทีม 6 ตัวพร้อม Crimebrand โดยทีมงาน</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {user && (
+          {isAdmin && (
             <Button variant={mineOnly ? 'primary' : 'outline'} size="sm" aria-pressed={mineOnly}
               onClick={() => setMineOnly(v => !v)}>
               ทีมของฉัน
             </Button>
           )}
-          <Link to="/teams/new"><Button size="sm"><Plus size={14} /> จัดทีมใหม่</Button></Link>
+          {isAdmin && <Link to="/teams/new"><Button size="sm"><Plus size={14} /> จัดทีมใหม่</Button></Link>}
         </div>
       </div>
 
@@ -94,7 +96,7 @@ export function TeamsPage() {
         <PageLoader />
       ) : state.teams.length === 0 ? (
         <Card className="p-6 text-center text-sm text-ptn-muted">
-          {mineOnly ? 'คุณยังไม่ได้จัดทีม' : 'ยังไม่มีใครแชร์ทีม — เป็นคนแรกเลย'}
+          {mineOnly ? 'คุณยังไม่ได้จัดทีม' : 'ยังไม่มีทีมจากทีมงาน'}
         </Card>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">

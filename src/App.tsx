@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
 import { AuthProvider } from './contexts/AuthContext'
 import { ToastProvider } from './components/ui/Toast'
 import { ThemeProvider } from './contexts/ThemeContext'
@@ -9,7 +9,6 @@ import { AdminLayout } from './components/layout/AdminLayout'
 // Pages
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/auth/LoginPage'
-import { RegisterPage } from './pages/auth/RegisterPage'
 import { AuthCallbackPage } from './pages/auth/AuthCallbackPage'
 import { PrivacyPage } from './pages/PrivacyPage'
 import { CreditsPage } from './pages/CreditsPage'
@@ -21,11 +20,7 @@ import { TierListCreatePage } from './pages/tier-lists/TierListCreatePage'
 import { TeamsPage } from './pages/teams/TeamsPage'
 import { TeamDetailPage } from './pages/teams/TeamDetailPage'
 import { TeamEditorPage } from './pages/teams/TeamEditorPage'
-import { ForumPage } from './pages/forum/ForumPage'
-import { ForumCategoryPage } from './pages/forum/ForumCategoryPage'
-import { ForumPostPage } from './pages/forum/ForumPostPage'
-import { ForumCreatePostPage } from './pages/forum/ForumCreatePostPage'
-import { ProfilePage } from './pages/profile/ProfilePage'
+import { ForumPostGate } from './pages/forum/ForumPostGate'
 import { SettingsPage } from './pages/profile/SettingsPage'
 import { GameInfoPage } from './pages/GameInfoPage'
 import { ModesPage } from './pages/modes/ModesPage'
@@ -61,7 +56,6 @@ export default function App() {
             <Route element={<Layout />}>
               <Route index element={<HomePage />} />
               <Route path="login" element={<LoginPage />} />
-              <Route path="register" element={<RegisterPage />} />
               <Route path="auth/callback" element={<AuthCallbackPage />} />
               <Route path="privacy" element={<PrivacyPage />} />
               <Route path="credits" element={<CreditsPage />} />
@@ -84,38 +78,32 @@ export default function App() {
               {/* Tier Lists */}
               <Route path="tier-lists" element={<TierListsPage />} />
               <Route path="tier-lists/create" element={
-                <ProtectedRoute><TierListCreatePage /></ProtectedRoute>
+                <ProtectedRoute requiredRole="admin"><TierListCreatePage /></ProtectedRoute>
               } />
               <Route path="tier-lists/:id" element={<TierListDetailPage />} />
               <Route path="tier-lists/:id/edit" element={
-                <ProtectedRoute><TierListCreatePage /></ProtectedRoute>
+                <ProtectedRoute requiredRole="admin"><TierListCreatePage /></ProtectedRoute>
               } />
 
               {/* Team Builder */}
               <Route path="teams" element={<TeamsPage />} />
               <Route path="teams/new" element={
-                <ProtectedRoute><TeamEditorPage /></ProtectedRoute>
+                <ProtectedRoute requiredRole="admin"><TeamEditorPage /></ProtectedRoute>
               } />
               <Route path="teams/:id" element={<TeamDetailPage />} />
               <Route path="teams/:id/edit" element={
-                <ProtectedRoute><TeamEditorPage /></ProtectedRoute>
+                <ProtectedRoute requiredRole="admin"><TeamEditorPage /></ProtectedRoute>
               } />
 
-              {/* Forum */}
-              <Route path="forum" element={<ForumPage />} />
-              <Route path="forum/:categorySlug" element={<ForumCategoryPage />} />
-              <Route path="forum/:categorySlug/new" element={
-                <ProtectedRoute><ForumCreatePostPage /></ProtectedRoute>
-              } />
-              <Route path="forum/:categorySlug/:postId" element={<ForumPostPage />} />
-              <Route path="forum/new" element={
-                <ProtectedRoute><ForumCreatePostPage /></ProtectedRoute>
-              } />
+              {/* ฟอรัมปิดแล้ว — ลิงก์เก่าพากลับหน้าแรก เหลือหน้ากระทู้ให้แอดมินเปิดจากหลังบ้าน */}
+              <Route path="forum/:categorySlug/:postId" element={<ForumPostGate />} />
+              <Route path="forum/*" element={<Navigate to="/" replace />} />
 
-              {/* Profile */}
-              <Route path="profile/:username" element={<ProfilePage />} />
+              {/* ปิดระบบสมาชิกแล้ว — เหลือบัญชีแอดมิน ลิงก์เก่าพากลับหน้าแรก */}
+              <Route path="register" element={<Navigate to="/" replace />} />
+              <Route path="profile/*" element={<Navigate to="/" replace />} />
               <Route path="settings" element={
-                <ProtectedRoute><SettingsPage /></ProtectedRoute>
+                <ProtectedRoute requiredRole="admin"><SettingsPage /></ProtectedRoute>
               } />
 
               {/* 404 fallback */}
