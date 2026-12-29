@@ -1,6 +1,6 @@
 -- ============================================================
 -- Update release_order for all characters
--- Source: DEMO_CHARACTERS in src/pages/characters/CharactersPage.tsx
+-- Source: the hard-coded character list that CharactersPage.tsx used to hold (since removed)
 -- (newest = highest number, oldest = 1)
 -- Run this once in Supabase SQL Editor.
 -- ============================================================
