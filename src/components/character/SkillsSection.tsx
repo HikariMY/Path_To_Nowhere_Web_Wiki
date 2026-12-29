@@ -6,8 +6,6 @@ import type { CharacterSkill } from '../../types/models'
 import { InlineText, RichText } from './RichText'
 import { RangeGrid } from './parts'
 
-type OnTerm = (term: string) => (() => void) | null
-
 const KIND_LABEL: Record<SkillKind, string> = { normal: 'โจมตีปกติ', ultimate: 'อัลติเมท', passive: 'สกิลติดตัว' }
 
 function LevelValue({ text }: { text: string }) {
@@ -16,7 +14,7 @@ function LevelValue({ text }: { text: string }) {
   return <>{rows.map((r, i) => <span key={i} className="cf-level-row"><span>{r.name}</span><b>{r.value}</b></span>)}</>
 }
 
-function SkillCard({ skill, level, onTerm }: { skill: CharacterSkill; level: number; onTerm: OnTerm }) {
+function SkillCard({ skill, level }: { skill: CharacterSkill; level: number }) {
   const { sections, unscaled } = describeSkill(skill, level)
   const kind = skillKind(skill.tags)
   const ranges = skillRanges(skill)
@@ -35,11 +33,11 @@ function SkillCard({ skill, level, onTerm }: { skill: CharacterSkill; level: num
         <div>
           {value && <p className="cf-level"><LevelValue text={value} /></p>}
           {sections.map((s, i) => (s.kind === 'text'
-            ? <p key={i} className="cf-text"><InlineText parts={s.body} onTerm={onTerm} /></p>
+            ? <p key={i} className="cf-text"><InlineText parts={s.body} from={skill.name} /></p>
             : (
               <details key={i} className="cf-effect" open={s.scaled}>
                 <summary><span>{s.name}{s.note && <small>{s.note}</small>}</span><ChevronDown size={20} aria-hidden="true" /></summary>
-                <p className="cf-text"><InlineText parts={s.body} onTerm={onTerm} /></p>
+                <p className="cf-text"><InlineText parts={s.body} from={skill.name} /></p>
               </details>
             )))}
           {unscaled && <p className="cf-soft cf-small">ตัวเลขในคำอธิบายเป็นค่าที่ Lv.{MAX_SKILL_LEVEL}</p>}
@@ -56,10 +54,9 @@ function SkillCard({ skill, level, onTerm }: { skill: CharacterSkill; level: num
   )
 }
 
-export function SkillsSection({ skills, overview, onTerm }: {
+export function SkillsSection({ skills, overview }: {
   skills: readonly CharacterSkill[]
   overview: readonly { title: string; content: string }[]
-  onTerm: OnTerm
 }) {
   const [level, setLevel] = useState(MAX_SKILL_LEVEL)
   const notes = overview.filter(o => o.content)
@@ -84,7 +81,7 @@ export function SkillsSection({ skills, overview, onTerm }: {
         )}
       </div>
       <div className="cf-skills">
-        {skills.map((s, i) => <SkillCard key={s.id ?? i} skill={s} level={level} onTerm={onTerm} />)}
+        {skills.map((s, i) => <SkillCard key={s.id ?? i} skill={s} level={level} />)}
         {skills.length === 0 && <p className="cf-sheet cf-pad cf-soft">ยังไม่มีข้อมูลสกิล</p>}
       </div>
       {notes.length > 0 && (
@@ -92,7 +89,7 @@ export function SkillsSection({ skills, overview, onTerm }: {
           {notes.map((o, i) => (
             <details key={i} className="cf-fold">
               <summary>{o.title}<ChevronDown size={20} aria-hidden="true" /></summary>
-              <p className="cf-text"><RichText text={o.content} onTerm={onTerm} /></p>
+              <p className="cf-text"><RichText text={o.content} /></p>
             </details>
           ))}
         </div>
