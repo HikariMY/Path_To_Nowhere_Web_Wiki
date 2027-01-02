@@ -324,6 +324,9 @@
 .pd .lead1 .wrap { padding-top: min(27vh,226px); }
 .pd .evd { display: none; }
 .pd .scene.full .fg { width: 100%; object-position: 48% 40%; }
+/* ไม่มีภาพของตัวเอง: แผนที่เบลอ ตัวหนังสือกับเวลาในภาพต้องอ่านไม่ออก */
+.pd .scene.bare .fg { display: none; }
+.pd .scene.bare .bd { filter: blur(18px) brightness(.72) saturate(1.1); }
 .pd .now1 h1 { max-width: 11ch; font-size: clamp(44px,12.4vw,60px); line-height: 1.02; text-wrap: balance; }
 .pd .rail { display: grid; gap: 8px; margin-top: 22px; }
 .pd .rail button { position: relative; display: grid; grid-template-columns: 92px minmax(0,1fr); gap: 14px; align-items: center; min-height: 64px; padding: 0 14px 0 0; text-align: left; background: var(--sheet); border: 1px solid var(--line); overflow: hidden; transition: background var(--fast); }
@@ -344,7 +347,6 @@
 .pd .rail .tick { position: absolute; inset: auto 0 0; height: 3px; background: var(--accent); transform-origin: 0 50%; animation: slide-tick 7s linear forwards; }
 .pd .rail .tick.held { animation-play-state: paused; }
 .pd .lead1:has(:focus-visible) .tick { animation-play-state: paused; }
-.pd .rail .rail-pic b { display: grid; place-items: center; height: 100%; font-size: 20px; }
 @media (hover: hover) { .pd .lead1:hover .tick { animation-play-state: paused; } }
 @keyframes slide-in { from { opacity: 0; } }
 @keyframes slide-up { from { opacity: 0; translate: 0 14px; } }
@@ -388,7 +390,7 @@
 .pd .few .pw .card { aspect-ratio: auto; height: 112px; }
 .pd .few .pw .card img { object-position: 50% 22%; }
 @media (min-width: 900px) {
-  .pd .evd { display: block; }
+  .pd .evd { display: block; max-width: 580px; }
   .pd .lead1 .wrap { padding-block: 64px 28px; min-height: min(86vh,720px); }
   .pd .lead1 .now1 { max-width: 620px; }
   .pd .now1 h1 { font-size: clamp(60px,6.4vw,92px); }
@@ -396,6 +398,8 @@
   .pd .scene.full .fg { left: 0; right: 0; height: 100%; aspect-ratio: auto; -webkit-mask: none; mask: none; }
   .pd .scene.full::before { content: ''; position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg,rgb(var(--scrim)/.86),rgb(var(--scrim)/.35) 42%,transparent 62%); }
   .pd .rail { grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); margin-top: 44px; }
+  /* 5 ถึง 6 แผ่นจัดเป็นแถวละ 3 ไม่ให้เหลือเศษท้ายแถว */
+  .pd .rail:has(>:nth-child(5)) { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .pd .pools { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
   .pd .pb { height: 300px; }
   .pd .pt { flex-wrap: nowrap; }
@@ -408,6 +412,10 @@
   .pd .few .pt h3 { font-size: 34px; }
   .pd .long .pt h3 { font-size: 32px; }
   .pd .few .pw .card { height: 164px; }
+  /* ตู้สุดท้ายที่เหลือใบเดียวในแถว: กางเต็มแถว ภาพซ้าย ตัวละครขวา */
+  .pd .pools>:last-child:nth-child(odd):has(>.pw) { grid-column: 1/-1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .pd .pools>:last-child:nth-child(odd):has(>.pw) .pw .card { aspect-ratio: auto; height: 272px; }
+  .pd .pools>:last-child:nth-child(odd):has(>.pw) .pb { height: auto; min-height: 300px; }
 }
 @media (min-width: 1280px) {
   .pd .askw { display: none; }
@@ -616,4 +624,18 @@
 .pd .sum2 .cls1 img { width: 20px; height: 20px; object-fit: contain; }
 @media (min-width: 700px) {
   .pd .shots { grid-template-columns: 1fr 1fr; }
+}
+
+/* หน้าข้อความล้วน: เครดิต นโยบาย */
+.pd .doc { padding-block: 28px 64px; display: grid; gap: 36px; }
+.pd .doc h1 { text-wrap: balance; }
+.pd .doc section { display: grid; gap: 10px; }
+.pd .doc h2 { font: 600 20px/1.4 var(--body); }
+.pd .doc section>div { display: grid; gap: 12px; max-width: 68ch; color: var(--soft); overflow-wrap: anywhere; }
+.pd .doc strong { font-weight: 600; color: var(--ink); }
+.pd .doc ul { display: grid; gap: 8px; padding-left: 20px; list-style: disc; }
+.pd .doc a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+.pd .doc a:hover { color: var(--ink); }
+@media (min-width: 900px) {
+  .pd .doc section { grid-template-columns: 300px minmax(0,1fr); gap: 32px; padding-top: 28px; border-top: 1px solid var(--line); }
 }

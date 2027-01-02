@@ -42,7 +42,7 @@ function InvestmentRow({ icon: Icon, label, children }: {
     <div className="flex items-start gap-3 rounded-lg border border-ptn-border bg-ptn-elevated/60 px-3 py-2.5">
       <Icon size={15} className="text-ptn-muted shrink-0 mt-0.5" />
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] uppercase tracking-widest text-ptn-muted">{label}</p>
+        <p className="text-xs text-ptn-muted">{label}</p>
         <div className="mt-0.5 text-sm font-medium text-ptn-text break-words">{children}</div>
       </div>
     </div>
@@ -73,7 +73,7 @@ function InvestmentBox({ guide, skills, shackles, ecbName, team, extra }: {
 
   return (
     <div className="rounded-lg border border-ptn-border bg-ptn-surface p-3">
-      <p className="mb-2.5 text-[10px] font-bold uppercase tracking-widest text-ptn-muted">
+      <p className="mb-2.5 text-xs font-semibold text-ptn-muted">
         สรุปการลงทุนที่แนะนำ
       </p>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -228,7 +228,7 @@ export function GuideView({
       {stale && (
         <div className="flex items-center gap-2 border-b border-amber-500/20 bg-amber-500/10 px-4 py-2 text-xs text-amber-400">
           <AlertTriangle size={13} className="shrink-0" />
-          ไกด์นี้ไม่ได้อัปเดตมานานกว่า {Math.floor(ageDays / 30)} เดือน — เกมอาจปรับสมดุลไปแล้ว
+          ไกด์นี้ไม่ได้อัปเดตมานานกว่า {Math.floor(ageDays / 30)} เดือน เกมอาจปรับสมดุลไปแล้ว
         </div>
       )}
 

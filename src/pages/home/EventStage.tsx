@@ -5,7 +5,8 @@ import { Icon } from '../../components/shell/Icon'
 import { EVENT_TYPE_LABEL } from '../../lib/constants'
 import { castOf, eventLeft, eventPhase, eventSpan, heroSlides, isPool, PHASE_LABEL, poolLeads, poolName, splitTitle } from '../../lib/eventBoard'
 import { postUrl } from '../../lib/officialPosts'
-import type { SiteCharacter } from '../../lib/siteRoster'
+import { artOf, type SiteCharacter } from '../../lib/siteRoster'
+import { SEA_MAP } from '../modes/modeData'
 import type { EventRow, OfficialPostRow } from '../../types/database.types'
 
 interface StageProps {
@@ -16,12 +17,13 @@ interface StageProps {
   failed: boolean
 }
 
-/** ภาพของกิจกรรม: แบนเนอร์ที่แอดมินใส่ ไม่มีก็ใช้ภาพตัวละครเด่น */
+/** ภาพของกิจกรรม: แบนเนอร์ที่แอดมินใส่ → ภาพตัวละครเด่น → แผนที่ในเกม สไลด์จึงไม่ว่าง */
 function EventArt({ event, lead, className, eager }: { event: EventRow; lead?: SiteCharacter; className?: string; eager?: boolean }) {
   if (event.banner_url) {
     return <img className={className} src={event.banner_url} alt="" loading={eager ? 'eager' : 'lazy'} style={{ objectPosition: event.image_position || undefined }} />
   }
-  return lead ? <Art character={lead} className={className} eager={eager} whole={eager} /> : null
+  if (lead && artOf(lead)) return <Art character={lead} className={className} eager={eager} whole={eager} />
+  return <img className={className} src={SEA_MAP} alt="" loading={eager ? 'eager' : 'lazy'} />
 }
 
 const SWIPE = 48
@@ -136,7 +138,7 @@ function Slides({ list, byId, posts, now }: Omit<StageProps, 'events' | 'failed'
       onTouchEnd={swipe}
     >
       {layers.map(e => (
-        <div className={`scene ${e.banner_url ? 'full' : 'wide'}${layerClass(e)}`} key={e.id}>
+        <div className={`scene ${e.banner_url ? 'full' : leadsOf(e).slice(0, 1).some(artOf) ? 'wide' : 'bare'}${layerClass(e)}`} key={e.id}>
           <EventArt event={e} lead={leadsOf(e)[0]} className="bd" eager />
           <EventArt event={e} lead={leadsOf(e)[0]} className="fg" eager />
         </div>
@@ -145,9 +147,9 @@ function Slides({ list, byId, posts, now }: Omit<StageProps, 'events' | 'failed'
         <SlideText key={event.id} event={event} leads={leadsOf(event)} posts={posts} now={now} />
         {list.length > 1 && (
           <div className="rail" role="group" aria-label="เลือกกิจกรรม">
-            {list.map((e, i) => (
+            {list.map(e => (
               <button key={e.id} type="button" aria-pressed={e === event} title={e === event ? (auto ? 'กดเพื่อหยุดเลื่อน' : 'กดเพื่อเลื่อนต่อ') : undefined} onClick={() => pick(e)}>
-                <span className="rail-pic">{e.banner_url || leadsOf(e)[0] ? <EventArt event={e} lead={leadsOf(e)[0]} /> : <b>{i + 1}</b>}</span>
+                <span className="rail-pic"><EventArt event={e} lead={leadsOf(e)[0]} /></span>
                 <span className="rail-tx"><strong>{slideName(e).main}</strong><span>{PHASE_LABEL[eventPhase(e, now)]}, {eventLeft(e, now)}</span></span>
                 {e === event && auto && <i className={`tick${inView ? '' : ' held'}`} onAnimationEnd={() => step(1)} />}
               </button>
