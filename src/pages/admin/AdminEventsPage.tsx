@@ -15,6 +15,7 @@ import { useToast } from '../../components/ui/Toast'
 import { useAuth } from '../../contexts/AuthContext'
 import { formatDate } from '../../lib/utils'
 import { PERMANENT_EVENT_TYPES } from '../../lib/constants'
+import { isPool } from '../../lib/eventBoard'
 import { fromDateTimeInput, toDateTimeInput } from '../../lib/datetime'
 
 type CharOption = { id: string; name: string; portrait_url: string | null }
@@ -243,13 +244,17 @@ export function AdminEventsPage() {
     if (!error) setEvents(prev => prev.map(e => e.id === ev.id ? { ...e, is_active: !e.is_active } : e))
   }
 
-  // ทุกรายการที่ใช้งานขึ้นสไลด์ใหญ่เอง ดาวมีไว้ดันให้ขึ้นก่อนในกลุ่มเดียวกัน
+  // อีเวนต์ขึ้นสไลด์ใหญ่เอง ดาวดันให้ขึ้นก่อน · ตู้กาชาขึ้นเฉพาะที่ติดดาว
+  const starHint = (ev: GameEvent) => {
+    if (isPool(ev)) return ev.is_featured ? 'เอาตู้นี้ออกจากสไลด์ใหญ่' : 'เอาตู้นี้ขึ้นสไลด์ใหญ่'
+    return ev.is_featured ? 'เลิกดันขึ้นก่อน' : 'ดันขึ้นก่อนบนหน้าแรก'
+  }
   const toggleFeatured = async (ev: GameEvent) => {
     const next = !ev.is_featured
     const { error } = await supabase.from('events').update({ is_featured: next } as never).eq('id', ev.id)
     if (error) { toast(error.message, 'error'); return }
     setEvents(prev => prev.map(e => e.id === ev.id ? { ...e, is_featured: next } : e))
-    toast(next ? 'ดันขึ้นก่อนบนหน้าแรกแล้ว' : 'เลิกดันขึ้นก่อนแล้ว', 'success')
+    toast(next ? 'ติดดาวแล้ว' : 'เอาดาวออกแล้ว', 'success')
   }
 
   const set = (field: keyof EventForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
@@ -263,7 +268,7 @@ export function AdminEventsPage() {
         <div>
           <h1 className="font-heading text-2xl font-bold text-ptn-text">จัดการอีเวนต์</h1>
           <p className="text-sm text-ptn-muted mt-1">
-            กดรูปดาวเพื่อเลือกอีเวนต์ที่จะขึ้นแบนเนอร์ใหญ่หน้าแรก — ติดดาวได้หลายอัน หน้าแรกจะสลับให้เองทุก 6 วินาที
+            อีเวนต์ที่ใช้งานอยู่ขึ้นสไลด์ใหญ่หน้าแรกเอง ติดดาวเพื่อดันขึ้นก่อน ส่วนตู้กาชาขึ้นเฉพาะตู้ที่ติดดาว
             {' '}(ตอนนี้ติดไว้ {events.filter(e => e.is_featured).length} อัน)
           </p>
         </div>
@@ -285,7 +290,7 @@ export function AdminEventsPage() {
                   </span>
                   {ev.is_featured && (
                     <span className="flex items-center gap-1 text-xs text-ptn-gold bg-ptn-gold/10 px-1.5 py-0.5 rounded">
-                      <Star size={10} className="fill-ptn-gold" /> สไลด์หน้าแรก
+                      <Star size={10} className="fill-ptn-gold" /> {isPool(ev) ? 'ขึ้นสไลด์ใหญ่' : 'ดันขึ้นก่อน'}
                     </span>
                   )}
                 </div>
@@ -306,7 +311,8 @@ export function AdminEventsPage() {
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   onClick={() => toggleFeatured(ev)}
-                  title={ev.is_featured ? 'เลิกดันขึ้นก่อน' : 'ดันขึ้นก่อนบนหน้าแรก'}
+                  title={starHint(ev)}
+                  aria-label={starHint(ev)}
                   className={`p-1 transition-colors ${ev.is_featured ? 'text-ptn-gold' : 'text-ptn-disabled hover:text-ptn-gold'}`}
                 >
                   <Star size={15} className={ev.is_featured ? 'fill-ptn-gold' : ''} />

@@ -68,21 +68,23 @@ describe('เลือกอีเวนต์ขึ้นหน้าแรก'
     ]
     expect(openPools(list, NOW).map(e => e.title)).toEqual(['star', 'new', 'rerun'])
   })
-  it('สไลด์ใหญ่: อีเวนต์ ตู้ที่ไม่ซ้ำตัวเด่น แล้วตัวที่เพิ่งจบ', () => {
+  it('สไลด์ใหญ่: ตู้ขึ้นเฉพาะที่ติดดาว ต่อจากอีเวนต์ที่กำลังจัด', () => {
+    const pool = { event_type: 'gacha_new' as const }
     const list = [
-      event('ended', null, '2026-12-28T00:00Z', { featured_character_ids: ['d'] }),
-      event('same lead', null, '2027-02-01T00:00Z', { event_type: 'gacha_new', featured_character_ids: ['a'] }),
-      event('pair', null, '2027-01-20T00:00Z', { event_type: 'gacha_new', featured_character_ids: ['a', 'z'] }),
-      event('soon lead', null, '2027-01-20T00:00Z', { event_type: 'gacha_new', featured_character_ids: ['s'] }),
-      event('soon', '2027-01-01T00:00Z', '2027-02-01T00:00Z', { featured_character_ids: ['s'] }),
-      event('ended lead', null, '2027-01-05T00:00Z', { event_type: 'gacha_rerun', featured_character_ids: ['d'] }),
-      event('no cast', null, '2027-01-05T00:00Z', { event_type: 'gacha_rerun', featured_character_ids: null }),
-      event('live', null, '2027-02-01T00:00Z', { featured_character_ids: ['a'] }),
+      event('ended', null, '2026-12-28T00:00Z'),
+      event('plain pool', null, '2027-02-01T00:00Z', pool),
+      event('star pool', null, '2027-01-20T00:00Z', { ...pool, is_featured: true }),
+      event('gone pool', null, '2026-12-28T00:00Z', { ...pool, is_featured: true }),
+      event('soon', '2027-01-01T00:00Z', '2027-02-01T00:00Z'),
+      event('live', null, '2027-02-01T00:00Z'),
     ]
-    expect(heroSlides(list, NOW, e => e.featured_character_ids ?? []).map(e => e.title)).toEqual(['live', 'soon', 'pair', 'soon lead', 'ended lead', 'no cast'])
-    expect(heroSlides(list.slice(0, 2), NOW, e => e.featured_character_ids ?? []).map(e => e.title)).toEqual(['same lead', 'ended'])
+    expect(heroSlides(list, NOW).map(e => e.title)).toEqual(['live', 'soon', 'star pool', 'ended'])
     const many = Array.from({ length: 9 }, (_, i) => event(`${i}`, null, '2027-02-01T00:00Z'))
-    expect(heroSlides(many, NOW, e => e.featured_character_ids ?? [])).toHaveLength(6)
+    expect(heroSlides(many, NOW)).toHaveLength(6)
+  })
+  it('สไลด์ใหญ่: ไม่มีอีเวนต์และไม่มีตู้ติดดาว ใช้ตู้ที่เปิดอยู่แทนช่องว่าง', () => {
+    expect(heroSlides([event('pool', null, '2027-02-01T00:00Z', { event_type: 'gacha_new' })], NOW).map(e => e.title)).toEqual(['pool'])
+    expect(heroSlides([], NOW)).toEqual([])
   })
 })
 

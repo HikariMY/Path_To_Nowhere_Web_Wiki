@@ -87,20 +87,13 @@ export function openPools<T extends StageEvent>(events: readonly T[], now: numbe
   return byRank(events.filter(e => isPool(e) && eventPhase(e, now) !== 'ended'), rank)
 }
 
-/** สไลด์ใหญ่หน้าแรก: อีเวนต์ก่อน ตามด้วยตู้กาชา แล้วอีเวนต์ที่เพิ่งจบ · ตู้ที่ตัวเด่นทุกคนอยู่ในอีเวนต์ที่กำลังจัดแล้วไม่ขึ้นซ้ำ */
-export function heroSlides<T extends StageEvent>(
-  events: readonly T[], now: number, leadIds: (pool: T) => readonly string[],
-): T[] {
+/** สไลด์ใหญ่หน้าแรก: อีเวนต์ แล้วตู้ที่ติดดาว แล้วอีเวนต์ที่เพิ่งจบ · ตู้ที่ไม่ติดดาวอยู่แค่แถบกาชา ขึ้นมาเฉพาะตอนไม่มีอะไรโชว์เลย */
+export function heroSlides<T extends StageEvent>(events: readonly T[], now: number): T[] {
   const stage = stageEvents(events, now)
-  const ended = stage.filter(e => eventPhase(e, now) === 'ended')
-  const running = stage.filter(e => !ended.includes(e))
-  const shown = new Set(running.filter(e => eventPhase(e, now) === 'live').flatMap(e => e.featured_character_ids ?? []))
-  const repeats = (pool: T) => {
-    const leads = leadIds(pool)
-    return leads.length > 0 && leads.every(id => shown.has(id))
-  }
-  const pools = openPools(events, now).filter(p => !repeats(p))
-  return [...running, ...pools, ...ended].slice(0, MAX_SLIDES)
+  const isEnded = (e: T) => eventPhase(e, now) === 'ended'
+  const pools = openPools(events, now)
+  const slides = [...stage.filter(e => !isEnded(e)), ...pools.filter(p => p.is_featured), ...stage.filter(isEnded)]
+  return (slides.length > 0 ? slides : pools).slice(0, MAX_SLIDES)
 }
 
 /** "ชื่อกิจกรรม — ชื่อรอง" ในฐานข้อมูล → แยกให้ชื่อหลักสั้นพอเป็นตัวใหญ่ */

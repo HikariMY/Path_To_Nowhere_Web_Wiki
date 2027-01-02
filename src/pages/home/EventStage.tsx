@@ -88,8 +88,7 @@ function SlideText({ event, leads, posts, now }: { event: EventRow; leads: SiteC
 }
 
 export function EventStage({ events, byId, posts, now, failed }: StageProps) {
-  const leadIds = (pool: EventRow) => poolLeads(castOf(pool.featured_character_ids, byId)).map(c => c.id)
-  const list = heroSlides(events, now, leadIds)
+  const list = heroSlides(events, now)
   return list.length > 0 ? <Slides list={list} byId={byId} posts={posts} now={now} /> : <EmptyStage failed={failed} />
 }
 
