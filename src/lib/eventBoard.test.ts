@@ -81,6 +81,9 @@ describe('เลือกอีเวนต์ขึ้นหน้าแรก'
     expect(heroSlides(list, NOW).map(e => e.title)).toEqual(['live', 'soon', 'star pool', 'ended'])
     const many = Array.from({ length: 9 }, (_, i) => event(`${i}`, null, '2027-02-01T00:00Z'))
     expect(heroSlides(many, NOW)).toHaveLength(6)
+    const full = heroSlides([...many, event('star pool', null, '2027-02-01T00:00Z', { ...pool, is_featured: true })], NOW)
+    expect(full).toHaveLength(6)
+    expect(full[5].title).toBe('star pool')
   })
   it('สไลด์ใหญ่: ไม่มีอีเวนต์และไม่มีตู้ติดดาว ใช้ตู้ที่เปิดอยู่แทนช่องว่าง', () => {
     expect(heroSlides([event('pool', null, '2027-02-01T00:00Z', { event_type: 'gacha_new' })], NOW).map(e => e.title)).toEqual(['pool'])

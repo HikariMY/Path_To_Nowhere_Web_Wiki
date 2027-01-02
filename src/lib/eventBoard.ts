@@ -92,7 +92,10 @@ export function heroSlides<T extends StageEvent>(events: readonly T[], now: numb
   const stage = stageEvents(events, now)
   const isEnded = (e: T) => eventPhase(e, now) === 'ended'
   const pools = openPools(events, now)
-  const slides = [...stage.filter(e => !isEnded(e)), ...pools.filter(p => p.is_featured), ...stage.filter(isEnded)]
+  const starred = pools.filter(p => p.is_featured)
+  // กันที่ไว้ให้ตู้ที่ติดดาว อีเวนต์เยอะแค่ไหนตู้ก็ไม่โดนตัด และอีเวนต์อันแรกยังอยู่เสมอ
+  const running = stage.filter(e => !isEnded(e)).slice(0, Math.max(1, MAX_SLIDES - starred.length))
+  const slides = [...running, ...starred, ...stage.filter(isEnded)]
   return (slides.length > 0 ? slides : pools).slice(0, MAX_SLIDES)
 }
 
