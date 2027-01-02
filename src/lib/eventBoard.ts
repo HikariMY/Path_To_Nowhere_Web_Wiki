@@ -58,7 +58,7 @@ const PHASE_ORDER: Record<EventPhase, number> = { live: 0, soon: 1, ended: 2 }
 /** ประเภทที่ไม่ใช่กิจกรรมให้เล่น จึงไม่ขึ้นเวทีหน้าแรก */
 const OFF_STAGE = ['maintenance']
 
-type StageEvent = EventTiming & Pick<EventRow, 'event_type' | 'is_featured'>
+type StageEvent = EventTiming & Pick<EventRow, 'event_type' | 'is_featured' | 'banner_url' | 'featured_character_ids'>
 
 /** เรียงตามคะแนนทีละช่อง น้อยมาก่อน */
 function byRank<T>(items: readonly T[], rank: (item: T) => number[]): T[] {
@@ -68,9 +68,11 @@ function byRank<T>(items: readonly T[], rank: (item: T) => number[]): T[] {
     .map(x => x.item)
 }
 
-/** กิจกรรมบนเวที: กำลังจัด → กำลังจะเริ่ม → เพิ่งจบไม่เกิน 3 วัน · ตัวที่ติดดาวและมีกำหนดจบขึ้นก่อนในกลุ่ม */
+const hasPicture = (e: StageEvent) => Boolean(e.banner_url) || (e.featured_character_ids ?? []).length > 0
+
+/** กิจกรรมบนเวที: กำลังจัด → กำลังจะเริ่ม → เพิ่งจบไม่เกิน 3 วัน · ในกลุ่มเรียง: มีกำหนดจบ ติดดาว มีภาพ แล้วเริ่มล่าสุด */
 export function stageEvents<T extends StageEvent>(events: readonly T[], now: number): T[] {
-  const rank = (e: T) => [PHASE_ORDER[eventPhase(e, now)], e.end_date ? 0 : 1, e.is_featured ? 0 : 1, -(time(e.start_date) ?? 0)]
+  const rank = (e: T) => [PHASE_ORDER[eventPhase(e, now)], e.end_date ? 0 : 1, e.is_featured ? 0 : 1, hasPicture(e) ? 0 : 1, -(time(e.start_date) ?? 0)]
   const shown = events
     .filter(e => !isPool(e) && !OFF_STAGE.includes(e.event_type))
     .filter(e => eventPhase(e, now) !== 'ended' || (time(e.end_date) ?? 0) > now - KEEP_ENDED_DAYS * DAY)
@@ -86,7 +88,7 @@ export function openPools<T extends StageEvent>(events: readonly T[], now: numbe
 }
 
 /** สไลด์ใหญ่หน้าแรก: อีเวนต์ก่อน ตามด้วยตู้กาชา แล้วอีเวนต์ที่เพิ่งจบ · ตู้ที่ตัวเด่นทุกคนอยู่ในอีเวนต์ที่กำลังจัดแล้วไม่ขึ้นซ้ำ */
-export function heroSlides<T extends StageEvent & Pick<EventRow, 'featured_character_ids'>>(
+export function heroSlides<T extends StageEvent>(
   events: readonly T[], now: number, leadIds: (pool: T) => readonly string[],
 ): T[] {
   const stage = stageEvents(events, now)

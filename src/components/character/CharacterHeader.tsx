@@ -6,6 +6,7 @@ import { FILE_STATS, alignmentName, statPeers, statStanding, statText, statValue
 import { startScene } from '../../lib/sceneMotion'
 import { tagStyle } from '../../lib/tagHue'
 import type { Character } from '../../types/models'
+import { BreakName } from '../site/cards'
 import { ClassMark, Portrait, RankMark, TagIcon } from './parts'
 
 const BARCODE_BARS = 9
@@ -105,7 +106,7 @@ export function FileHeader({ character, roster, reforgeSearch, onTag }: {
               {stamps.map(s => <span key={s} className="cf-stamp">{s}</span>)}
             </div>
           )}
-          <h1 className="cf-name">{character.name}</h1>
+          <h1 className="cf-name"><BreakName name={character.name} /></h1>
           <p className="cf-meta">
             <RankMark rank={character.rarity} /><ClassMark jobClass={character.job_class} /><span>{alignmentName(character)}</span>
             {reforgeSearch !== null && <Link to={{ search: reforgeSearch }}>มี Reforge <ArrowRight size={16} aria-hidden="true" /></Link>}
@@ -134,7 +135,7 @@ export function CompactHeader({ character }: { character: Character }) {
       <div className="cf-wrap">
         <Portrait character={character} className="cf-face" />
         <div>
-          <h1 className="cf-name">{character.name}</h1>
+          <h1 className="cf-name"><BreakName name={character.name} /></h1>
           <p className="cf-meta"><RankMark rank={character.rarity} /><ClassMark jobClass={character.job_class} /><span>{alignmentName(character)}</span></p>
         </div>
       </div>

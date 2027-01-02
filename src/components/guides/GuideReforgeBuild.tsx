@@ -23,7 +23,7 @@ export function GuideReforgeBuild({ build, data, exName, onOpen }: {
       <Network size={15} className="mt-0.5 shrink-0 text-rose-300" />
       <div className="min-w-0 flex-1 space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[10px] uppercase tracking-widest text-ptn-muted">Build Reforge</p>
+          <p className="text-xs text-ptn-muted">Build Reforge</p>
           <span className={over ? 'text-xs font-bold text-red-400' : 'text-xs font-bold text-amber-400'}>
             COST {used}/{COST_CAP}(+{COST_LEAP_BONUS})
           </span>
@@ -53,7 +53,7 @@ export function GuideReforgeBuild({ build, data, exName, onOpen }: {
 
         {build.missing > 0 && (
           <p className="flex items-center gap-1 text-[11px] text-amber-400">
-            <AlertTriangle size={11} /> มี {build.missing} โหนดที่ถูกลบจากต้นไม้แล้ว — build นี้อาจไม่ตรงกับปัจจุบัน
+            <AlertTriangle size={11} /> มี {build.missing} โหนดที่ถูกลบจากต้นไม้แล้ว build นี้อาจไม่ตรงกับปัจจุบัน
           </p>
         )}
 
